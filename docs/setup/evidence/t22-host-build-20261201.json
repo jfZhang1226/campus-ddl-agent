@@ -1,0 +1,143 @@
+{
+  "recordedAt": "2026-12-01",
+  "task": "T22 change history, checklist and task transitions",
+  "sourceCommit": "cdfddec7d82a24a5e5e47c111286646e0cd73acb",
+  "baseMain": "db51616bcbd8030f3d953ed07589ef84821fd4a9",
+  "branch": "feat/c-t22-checklist-state",
+  "hostSuites": [
+    {
+      "suite": "materials",
+      "checks": 47,
+      "exitCode": 0
+    },
+    {
+      "suite": "storage",
+      "checks": 106,
+      "exitCode": 0
+    },
+    {
+      "suite": "tasks",
+      "checks": 85,
+      "exitCode": 0
+    },
+    {
+      "suite": "commits",
+      "checks": 99,
+      "exitCode": 0
+    },
+    {
+      "suite": "chat",
+      "checks": 29,
+      "exitCode": 0
+    },
+    {
+      "suite": "history",
+      "checks": 66,
+      "exitCode": 0
+    },
+    {
+      "suite": "agent",
+      "checks": 15,
+      "exitCode": 0
+    },
+    {
+      "suite": "task-agent",
+      "checks": 24,
+      "exitCode": 0
+    },
+    {
+      "suite": "notice-import",
+      "checks": 19,
+      "exitCode": 0
+    },
+    {
+      "suite": "notice-save",
+      "checks": 51,
+      "exitCode": 0
+    },
+    {
+      "suite": "notice-interaction",
+      "checks": 23,
+      "exitCode": 0
+    },
+    {
+      "suite": "speech-probe",
+      "checks": 21,
+      "exitCode": 0
+    },
+    {
+      "suite": "voice-chat",
+      "checks": 16,
+      "exitCode": 0
+    },
+    {
+      "suite": "notice-chat-export",
+      "checks": 8,
+      "exitCode": 0
+    },
+    {
+      "suite": "shared-notice-export",
+      "checks": 12,
+      "exitCode": 0
+    },
+    {
+      "suite": "voice-chat-export",
+      "checks": 7,
+      "exitCode": 0
+    },
+    {
+      "suite": "python-gateway",
+      "checks": 43,
+      "exitCode": 0
+    },
+    {
+      "suite": "python-t12",
+      "checks": 66,
+      "exitCode": 0
+    }
+  ],
+  "checkExecutions": 737,
+  "countsMayOverlap": true,
+  "strictDomainTsFiles": 35,
+  "artifacts": [
+    {
+      "file": "T22-Harmony-unsigned.hap",
+      "bytes": 1696625,
+      "sha256": "c3e30ec05f28ee852875ffda1df2c43a8504d70b4e352b169222214bd7dea4ec"
+    },
+    {
+      "file": "T22-Android.apk",
+      "bytes": 51356243,
+      "sha256": "a27c5817603a34a2cb9efc3df756ee7b8ef35268e6221e032a4a322c58af8aac"
+    }
+  ],
+  "clientSourceFiles": 137,
+  "allClientSourcesUnmodifiedDuringBuild": true,
+  "harmonyBuild": "official devecocli, 66 executed, unsigned HAP",
+  "androidBuild": "full ACE, 32 Gradle tasks executed, debug APK",
+  "apkSignatureV2": true,
+  "nativeDependencies": 9,
+  "httpPluginDex": true,
+  "sdk": {
+    "min": 26,
+    "target": 33,
+    "architecture": "arm64-v8a"
+  },
+  "compatibility": {
+    "v1ActualReceiptReplayUnchanged": true,
+    "v2ActualReceiptReplayUnchanged": true,
+    "actualV2ClientRejectsV3AndPreservesFiles": true,
+    "mixedV2V3OldReceiptStillUnchanged": true
+  },
+  "deviceValidation": "pending; no device actions in this phase",
+  "githubWrites": false,
+  "merged": false,
+  "limits": [
+    "Device cases not yet run",
+    "Harmony HAP unsigned; reuse existing authorized signing for device stage",
+    "No rename/remove/source-rebind API",
+    "T17/T20/T21 tool/card integration not claimed",
+    "No model, voice, planning, hardware fault or full device matrix acceptance",
+    "Prior NoticeImport local focus fix retained separately, not in this task branch"
+  ]
+}
