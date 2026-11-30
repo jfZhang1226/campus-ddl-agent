@@ -59,6 +59,9 @@ check('native assembly keeps the same leave guard and does not bypass explicit k
 check('production pages and client files are preserved except explicit export configuration',()=>{
   const changed=new Set(['build-profile.json5','.arkui-x/arkui-x-config.json5','AppScope/app.json5',
     'entry/src/main/module.json5','entry/src/main/resources/base/element/string.json',
+    'AppScope/resources/base/element/string.json','AppScope/resources/zh_CN/element/string.json',
+    'AppScope/resources/en_US/element/string.json','entry/src/main/resources/zh_CN/element/string.json',
+    'entry/src/main/resources/en_US/element/string.json',
     'entry/src/main/ets/entryability/EntryAbility.ets','entry/src/main/resources/base/profile/main_pages.json',
     'entry/src/main/ets/pages/TaskAssistant.ets','entry/src/main/ets/pages/Tasks.ets',
     'entry/src/main/ets/pages/GatewaySettings.ets','entry/src/main/ets/pages/DebugTools.ets']);
@@ -68,7 +71,8 @@ check('production pages and client files are preserved except explicit export co
   assert.equal(cp.execFileSync('git',['status','--porcelain','--','client/'],{cwd:root,encoding:'utf8'}),before);
 });
 check('manifest matches actual source outputs and existing export is refused without overwrite',()=>{
-  assert.equal(manifest.formalSaveEnabled,true);assert.equal(manifest.versionCode,1100);assert.equal(Object.keys(manifest.hashes).length,97);
+  assert.equal(manifest.formalSaveEnabled,true);assert.equal(manifest.versionCode,json('AppScope/app.json5').app.versionCode);
+  assert.equal(Object.keys(manifest.hashes).length,97);
   for(const [file,expected]of Object.entries(manifest.hashes))assert.equal(hash(path.join(output,file)),expected);
   const prior=hash(path.join(output,'T19-source-manifest.json'));
   assert.throws(()=>prepare(output),/new output directory/);

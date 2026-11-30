@@ -1,0 +1,36 @@
+{
+  "recordedAt": "2026-11-30",
+  "task": "PR18 A review export-test and build-flow correction",
+  "reviewedHead": "17bf04ab4791b3c7cf941fb86d1403d08424a259",
+  "failuresBeforeFix": [
+    {
+      "test": "scripts/test-notice-chat-export.cjs",
+      "cause": "Branding rewrites AppScope and entry locale string resources, but the preservation allowlist omitted the rewritten AppScope and non-base locale files."
+    },
+    {
+      "test": "scripts/test-shared-notice-export.cjs",
+      "cause": "The native export version assertion was hard-coded to 1000 while prepare-notice-chat generates 1100."
+    }
+  ],
+  "changes": [
+    "Test preservation allowlists now match actual branding outputs.",
+    "Manifest version assertions derive from the generated AppScope configuration.",
+    "Added docs/setup/USER_APP_BUILD.md with the mandatory dedicated user-app export, verification, build, signing and release flow.",
+    "Linked the build flow from USER_APP_GUIDE and README."
+  ],
+  "testsAfterFix": {
+    "noticeChatExport": {
+      "passed": 16
+    },
+    "sharedNoticeExport": {
+      "passed": 12
+    }
+  },
+  "buildExecuted": false,
+  "deviceValidationExecuted": false,
+  "realModelCalls": 0,
+  "notes": [
+    "The default client build remains the safe shared development assembly and is not the dedicated HarmonyOS user package.",
+    "No signing material, credentials, device data or generated packages were added."
+  ]
+}
