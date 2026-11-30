@@ -12,17 +12,37 @@
 
 直接运行 `hvigorw`/DevEco 构建仓库中的 `client/`，只能得到第一种共享开发包。它会在未接原生能力的平台明确降级，不能据此声称“安全记住连接”或“系统到期提醒”已进入安装包。
 
-## 1. 准备与导出
+## 1. 准备命令行环境
+
+用户版导出后是一个新的工程目录，原仓库的 `local.properties` 和 `oh_modules` 不会自动复制过去。先在当前 PowerShell 会话中设置工具路径；路径按本机安装位置调整。
+
+```powershell
+$Repo = 'D:\campus\campus-ddl-agent'
+$Studio = 'D:\jiayouhuawei\DevEco Studio'
+$ArkUiXSdk = Join-Path $Repo 'runtime\arkuix-sdk'
+$Export = 'D:\campus\campus-user-app-20261130'
+$Hvigor = Join-Path $Studio 'tools\hvigor\bin\hvigorw.bat'
+$Ohpm = Join-Path $Studio 'tools\ohpm\bin\ohpm.bat'
+
+$env:ARKUIX_SDK_HOME = $ArkUiXSdk
+$env:DEVECO_SDK_HOME = Join-Path $Studio 'sdk'
+$env:JAVA_HOME = Join-Path $Studio 'jbr'
+$env:TYPESCRIPT_PATH = Join-Path $Studio 'tools\hvigor\hvigor\node_modules\typescript'
+$env:T08_TYPESCRIPT_PATH = $env:TYPESCRIPT_PATH
+$env:Path = "$env:JAVA_HOME\bin;$(Join-Path $Studio 'tools\hvigor\bin');$(Join-Path $Studio 'tools\ohpm\bin');$env:Path"
+
+& $Hvigor -v
+& $Ohpm -v
+```
+
+必须能查到 Hvigor 和 OHPM 版本。如果 Hvigor 报 `Unable to find 'arkui-x.dir'`，说明 `ARKUIX_SDK_HOME` 没有指向 ArkUI-X SDK；不要通过改源码或提交本机 `local.properties` 规避。
+
+## 2. 导出用户版
 
 在仓库根目录执行。输出目录必须是尚未存在的新目录，导出器会拒绝覆盖旧候选。
 
 ```powershell
-$Repo = 'D:\campus\campus-ddl-agent'
-$Export = 'D:\campus\campus-user-app-20261130'
-
 Set-Location $Repo
-$env:TYPESCRIPT_PATH = 'D:\jiayouhuawei\DevEco Studio\tools\hvigor\hvigor\node_modules\typescript'
-$env:T08_TYPESCRIPT_PATH = $env:TYPESCRIPT_PATH
 
 node scripts/test-notice-chat-export.cjs
 node scripts/test-shared-notice-export.cjs
@@ -38,7 +58,7 @@ node scripts/prepare-notice-chat.cjs $Export
 - 增加 INTERNET、MICROPHONE、PUBLISH_AGENT_REMINDER、READ_CALENDAR、WRITE_CALENDAR 权限。
 - 生成 `T19-source-manifest.json` 和源文件哈希清单。
 
-## 2. 核对导出结果
+## 3. 核对导出结果
 
 构建前至少核对：
 
@@ -64,28 +84,35 @@ $module.requestPermissions.name
 - `pages/GatewaySettings.ets` 使用带 `HarmonyGatewaySecretStore` 的 `voiceChatOwner`
 - 主页面为 `pages/TaskAssistant`
 
-## 3. 构建
+## 4. 安装依赖并构建
 
 使用导出目录中的工程，不要回到仓库 `client/` 构建。
 
 ```powershell
-$env:DEVECO_SDK_HOME = 'D:\jiayouhuawei\DevEco Studio\sdk'
-$env:JAVA_HOME = 'D:\jiayouhuawei\DevEco Studio\jbr'
-$env:Path = "$env:JAVA_HOME\bin;$env:Path"
-
 Set-Location $Export
-devecocli build --modules entry@default
+& $Ohpm install --all
+& $Hvigor assembleHap --mode module -p product=default -p module=entry@default --no-daemon
 ```
 
-未签名 HAP 通常位于：
+导出目录还没有签名配置，因此构建会明确提示跳过签名，并生成：
 
 ```text
 entry/build/default/outputs/default/entry-default-unsigned.hap
 ```
 
-官方 CLI 版本或产品配置不同，以实际输出路径为准。构建警告不能通过修改 SDK 或向仓库提交运行库来掩盖。
+核对产物和 SHA-256：
 
-## 4. 签名与安装
+```powershell
+$Hap = Join-Path $Export 'entry\build\default\outputs\default\entry-default-unsigned.hap'
+Get-Item $Hap | Select-Object FullName,Length,LastWriteTime
+Get-FileHash $Hap -Algorithm SHA256
+```
+
+2026-11-30 已用 Hvigor `6.26.4` 和导出源码 `74691ab` 实测通过：34 个任务完成，未签名 HAP 为 8,032,715 字节，SHA-256 为 `ad0fefd322dce581a4353b4bed1f5b7c4887da695a66bc636428dbbcb1bcd5f4`。该哈希只绑定这次构建，不作为所有机器必须复现的固定值。
+
+构建仍可能出现品牌资源重复声明、跨平台 API 原生标记和 `targetSdkVersion` 未显式配置等警告；本次构建没有编译失败。警告不能通过修改 SDK、关闭检查或向仓库提交运行库来掩盖。
+
+## 5. 签名与安装
 
 导出目录的 `signingConfigs` 必须为空。签名只能使用设备持有人授权的外部配置：
 
@@ -94,7 +121,7 @@ entry/build/default/outputs/default/entry-default-unsigned.hap
 - 签名后核对 signed/unsigned 的业务 ABC 一致，并记录产物 SHA-256。
 - 只覆盖安装 `com.campusddl.noticeprobe`，不得覆盖组员的正式应用或清理其数据。
 
-## 5. 发布与验收
+## 6. 发布与验收
 
 - 安装前备份现有测试数据；未得到明确授权不得卸载、清数据或覆盖其他包。
 - 真机分别核对：安全连接跨进程恢复、清除后不恢复、系统提醒实际登记/取消、语音权限、四入口和冷启动离线回读。
