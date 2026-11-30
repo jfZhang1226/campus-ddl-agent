@@ -22,8 +22,23 @@
 先完成 [T01 配置](setup/T01-环境安装与复核.md)，确保 ACE 路径指向匹配 SDK、`JAVA_HOME` 为 JDK 17、`ANDROID_HOME` 指向包含 API 33 与所需 Build Tools 的 SDK。然后在 `client/` 中执行：
 
 ```powershell
+ace check
 ace build apk --debug --target-platform arm64
 ```
+
+`ace check` 中 ArkUI-X、HarmonyOS、Android 和 DevEco Studio 项应为可用状态。若 ACE 报缺少 HarmonyOS SDK，先在当前机器的 ACE 配置中指向 Studio 的 SDK 根目录；以下路径按实际安装位置替换：
+
+```powershell
+ace config --arkui-x-sdk <ArkUI-X-SDK路径>
+ace config --harmonyos-sdk <DevEco-Studio目录>\sdk
+ace config --android-sdk <Android-SDK路径>
+ace config --nodejs-dir <DevEco-Studio目录>\tools\node
+ace config --ohpm-dir <DevEco-Studio目录>\tools\ohpm
+ace config --java-sdk <DevEco-Studio目录>\jbr
+ace check
+```
+
+新 worktree 没有主工作区中已被 Git 忽略的 `app/libs/`、`app/src/main/assets/arkui-x/` 和 `buildArkTS`。此时直接运行 Gradle 可能因找不到 `StageActivity` 而失败；该错误表示原生依赖尚未由 ACE 准备，不是共享 Java 源码失效。应回到 `client/` 执行上面的 ACE 构建，让它重新编译共享 ArkTS 并生成宿主依赖，不要手工把缺的 jar 加进 Git。
 
 ACE 先通过 Hvigor 编译共享 ArkTS，再将共享资源、系统资源、Java adapter 和 arm64 原生运行库放入 Android 宿主，最后调用 Gradle wrapper。生成路径：
 

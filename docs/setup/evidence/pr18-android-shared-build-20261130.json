@@ -1,0 +1,62 @@
+{
+  "recordedAt": "2026-11-30",
+  "task": "PR18 A shared Android host build",
+  "sourceRevision": "74691aba29ae95b5d1c0de2927ae0aac6704f8a9",
+  "reference": "codex/d-silent-mvp-completion",
+  "environment": {
+    "arkuiXSdk": "26.0.0.28",
+    "harmonyOsSdk": "26.0.0",
+    "androidCompileSdk": 33,
+    "androidTargetSdk": 33,
+    "androidMinSdk": 26,
+    "targetPlatform": "arm64"
+  },
+  "initialFailure": {
+    "executedCommand": "gradlew assembleDebug --no-daemon",
+    "cause": "The fresh worktree lacked the Git-ignored ArkUI-X Android adapter and native runtime files under app/libs.",
+    "classification": "environment assembly gap, not a shared source compilation defect"
+  },
+  "verifiedBuild": {
+    "command": "ace build apk --debug --target-platform arm64",
+    "result": "BUILD SUCCESSFUL",
+    "sharedArkTsCompiled": true,
+    "androidHostBuilt": true,
+    "compressedAssetEntriesVerified": [
+      "assets/arkui-x/entry/ets/modules.abc",
+      "assets/arkui-x/entry/module.json",
+      "assets/arkui-x/entry/resources.index"
+    ],
+    "artifact": {
+      "fileName": "app-debug.apk",
+      "relativePath": "client/.arkui-x/android/app/build/outputs/apk/debug/app-debug.apk",
+      "bytes": 63733230,
+      "sha256": "9c69d1cacdadddea9adf71bcc927e568b9557a4d61700ae69ad75c382a538fa1"
+    },
+    "package": {
+      "name": "com.campusddl.agent",
+      "versionName": "1.0",
+      "versionCode": 1,
+      "launchableActivity": "com.campusddl.agent.EntryEntryAbilityActivity"
+    },
+    "signature": {
+      "scheme": "APK Signature Scheme v2",
+      "verified": true,
+      "signers": 1
+    }
+  },
+  "warnings": [
+    "Java source and target compatibility 8 are deprecated by the current Gradle runtime.",
+    "The Android manifest package attribute is deprecated in favor of namespace.",
+    "Several ArkUI-X native libraries cannot be stripped without a matching NDK configuration.",
+    "Branding resource duplicates and deprecated ArkUI routing APIs remain.",
+    "Duplicated component ids gateway-url and gateway-token were reported by ArkTS.",
+    "The hypium dependency reports ArkTS rule warnings while compiling the ohosTest target."
+  ],
+  "deviceValidationExecuted": false,
+  "realModelCalls": 0,
+  "notes": [
+    "The artifact contains the compiled shared ArkTS module and resources; a direct Gradle run in a checkout without ACE-generated ignored dependencies is not equivalent.",
+    "No APK, SDK, Java adapter, native library, signing material or device data was added to Git.",
+    "The SHA-256 binds this build only and may differ after a rebuild."
+  ]
+}
