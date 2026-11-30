@@ -5,6 +5,10 @@ import { requireArgument, validateDraft, validateQuery, validateTask } from '../
 import { LocalStore } from './LocalStore';
 import { requireJsonValue } from './storage/JsonValues';
 import { StorageFailure, StorageResult, storageError, storageSuccess } from './storage/StorageTypes';
+import { CommitProposal, CommitReceipt } from '../domain/CommitModels';
+import { isOperationRecord } from '../domain/CommitValidation';
+import { MATERIAL_PROPOSAL_RECORD, finalMaterials } from '../domain/MaterialCommitValidation';
+import { TaskChangeHistory, TaskHistory } from '../domain/TaskHistory';
 
 function value<T>(result: StorageResult<T>): T {
   if (!result.success || result.data === null) {
@@ -110,6 +114,42 @@ export class TaskRepository {
       return storageSuccess(new TaskDetail(task, snapshot.notices.filter((notice: Notice) => task.noticeIds.includes(notice.id)),
         snapshot.checklistItems.filter((item: ChecklistItem) => item.taskId === task.id), snapshot.revision));
     } catch (error) { return storageError<TaskDetail>(error as Error); }
+  }
+
+  /** Read only. Only durable applied proposals contribute; pending/cancelled intents are not changes. */
+  async history(taskId: string): Promise<StorageResult<TaskHistory>> {
+    try {
+      this.checkId(taskId);
+      const snapshot: BusinessSnapshot = await this.read();
+      this.find(snapshot, taskId);
+      const history: TaskChangeHistory[] = [];
+      snapshot.operations.forEach((entry: Object) => {
+        const receipt: CommitReceipt = entry as CommitReceipt;
+        if (!isOperationRecord(receipt.recordType)) return;
+        const index: number = receipt.affectedTaskIds.indexOf(taskId);
+        if (index < 0) return;
+        const proposal: CommitProposal = snapshot.proposals.find((item: Object) =>
+          (item as CommitProposal).id === receipt.proposalId) as CommitProposal;
+        const change = proposal.changes[index];
+        const record: TaskChangeHistory = new TaskChangeHistory();
+        record.operationId = receipt.operationId; record.proposalId = receipt.proposalId;
+        record.recordType = receipt.recordType; record.committedRevision = receipt.committedRevision;
+        record.confirmedAt = receipt.confirmedAt; record.before = change.before; record.after = receipt.tasks[index];
+        if (proposal.recordType === MATERIAL_PROPOSAL_RECORD) {
+          record.materialsBefore = (proposal.checklistBefore || []).filter(item => item.taskId === taskId);
+          record.materialsAfter = finalMaterials(proposal, taskId, receipt.confirmedAt);
+        } else if (change.action === 'create' && proposal.checklistItems !== undefined) {
+          record.materialsBefore = [];
+          record.materialsAfter = proposal.checklistItems.filter(item => item.taskId === taskId);
+        }
+        const sourceIds: string[] = (change.before === null ? [] : change.before.noticeIds).concat(change.draft.noticeIds);
+        record.notices = snapshot.notices.filter(notice => sourceIds.includes(notice.id));
+        record.submission = (receipt.submissionSnapshots || []).find(item => item.taskId === taskId) || null;
+        history.push(record);
+      });
+      history.sort((a: TaskChangeHistory, b: TaskChangeHistory) => a.committedRevision - b.committedRevision);
+      return storageSuccess(capture(new TaskHistory(taskId, snapshot.revision, history)));
+    } catch (error) { return storageError<TaskHistory>(error as Error); }
   }
 
   async create(draft: TaskDraft, expectedRevision: number): Promise<StorageResult<TaskWrite>> {

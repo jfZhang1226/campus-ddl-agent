@@ -3,6 +3,7 @@
     "pages/Index",
     "pages/NoticeImport",
     "pages/TaskAssistant",
+    "pages/TaskMaterials",
     "pages/StorageCheck",
     "pages/TaskCheck",
     "pages/HistoryCheck",

@@ -140,6 +140,11 @@ struct Index {
         .onClick(() => this.settingsOpen = !this.settingsOpen)
       }.width('100%')
       Row({ space: 10 }) {
+        Button('任务清单').id('materials-entry').fontSize(12).fontColor('#176766').backgroundColor('#E1F0EC')
+          .enabled(!this.view.busy).onClick(() => {
+            chatOwner.pause();
+            router.pushUrl({ url: 'pages/TaskMaterials' }).catch(() => { this.storageNavigationError = '无法打开任务清单，请重试。'; });
+          })
         Button('任务助手').id('task-agent-entry').fontSize(12).fontColor('#FFFFFF').backgroundColor('#176766')
           .enabled(!this.view.busy).onClick(() => {
             chatOwner.pause();
