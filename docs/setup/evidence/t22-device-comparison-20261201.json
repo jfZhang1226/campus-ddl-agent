@@ -1,0 +1,22 @@
+{
+  "runtimeSource": "f6dcab7133c1d1802bf7068b4707529c3e9f815e",
+  "normalizedWholeBusinessSnapshots": [
+    {
+      "scenario": "pending",
+      "businessFieldsAndVersionsEqual": true
+    },
+    {
+      "scenario": "applied",
+      "businessFieldsAndVersionsEqual": true
+    },
+    {
+      "scenario": "conflict",
+      "businessFieldsAndVersionsEqual": true
+    }
+  ],
+  "localIdsReplacedByEntityRole": true,
+  "auditTimesExcludedAndNullPreserved": true,
+  "allBusinessStatusVersionSourceFieldsPreserved": true,
+  "independentlyVerifiedOperationIdHashFormula": true,
+  "notCrossDeviceSyncOrFullModelAcceptance": true
+}

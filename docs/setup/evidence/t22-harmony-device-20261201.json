@@ -1,0 +1,135 @@
+{
+  "recordedAt": "2026-12-01",
+  "task": "T22 Harmony device validation",
+  "runtimeSource": "f6dcab7133c1d1802bf7068b4707529c3e9f815e",
+  "bundleName": "com.campusddl.agent",
+  "displayName": "T22 C 测试",
+  "originalDisplayName": "label",
+  "device": {
+    "model": "ADY-AL10",
+    "os": "OpenHarmony-7.0.0.105",
+    "api": 26
+  },
+  "renamedPackage": {
+    "sourceCommit": "f6dcab7133c1d1802bf7068b4707529c3e9f815e",
+    "bundleName": "com.campusddl.agent",
+    "label": "T22 C 测试",
+    "versionCode": 1000000,
+    "file": "T22-C-renamed-signed.hap",
+    "sha256": "febec9ff8fe79200d13b326fc83430888954fe39713b6f56bf7e0be4b0c6cd1f",
+    "bytes": 1788651,
+    "allBusinessSourcesIdentical": true,
+    "abcExactlyEqualsPriorT22Hap": true,
+    "source138FilesKeptAndSigningProfileRestored": true,
+    "onlyFourLabelResourcesChanged": true,
+    "oldAuthorizedSigningOnly": true
+  },
+  "sourceIdentity": {
+    "baseClientFiles": 138,
+    "onlyFourNameResourceFilesChanged": true,
+    "allTsEtsAndModuleAbcExactlyEqualCanonicalT22": true,
+    "productionTrackedResourcesUnmodified": true
+  },
+  "officialKeepDataUpgrade": true,
+  "original129FilesByteIdenticalAfterInstallAndFirstLaunch": true,
+  "existingAuthorizedSigningOnly": true,
+  "newKeysCertificatesProfilesDeviceRegistration": false,
+  "separateCt22PackageInstalled": false,
+  "scenarios": {
+    "prepare": {
+      "newTaskColdPendingNoAutoApply": true,
+      "newTaskRecoveryNoMissingTaskError": true,
+      "cancelLeavesOldBusinessUnchanged": true,
+      "rapidDoubleConfirmCreatesOneTaskAndOperation": true,
+      "appendedMaterialPendingManualNull": true,
+      "localChoiceVisibleAndDoesNotWrite": true,
+      "discardLocalChoiceDoesNotWrite": true,
+      "pendingMaterialReadyRejectedWithoutWrite": true,
+      "zeroEffortDidNotCompleteOrSubmit": true,
+      "materialColdPendingDidNotAutoApply": true,
+      "explicitPrepareDidNotAutoReadyOrSubmit": true,
+      "explicitReadyDidNotAutoSubmit": true,
+      "firstPreparationTimePreserved": true
+    },
+    "submission": {
+      "taskListStatusUpdated": true,
+      "submissionFlagSeparateAndPreviewDidNotApply": true,
+      "submissionCancelledWithoutFormalWrite": true,
+      "explicitSubmissionSnapshotItems": 1,
+      "newPendingRequirementPreservedOldSubmission": true,
+      "pendingResubmitRejectedWithoutWrite": true,
+      "preparingExtraDoesNotRedeclareSubmission": true,
+      "explicitResubmissionSnapshotItems": 2,
+      "oldSnapshotImmutable": true,
+      "firstPreparationTimePreserved": true
+    },
+    "ordinary": {
+      "ordinaryDoneExplicitlyConfirmed": true,
+      "appendAfterDoneExplicitlyReopened": true,
+      "remainingEffortResetUnknown": true,
+      "oldDoneReceiptUnchanged": true,
+      "cancelledTaskAppendRejectedWithoutWrite": true
+    },
+    "probe": {
+      "actualMissingSourceFailureKeepsPrimary": true,
+      "failedColdReadDidNotAutoExecute": true,
+      "freshOwnerRejectsGrantUntilExplicitReconfirm": true,
+      "explicitRetryUsesOriginalOperationId": true,
+      "exactlyOneNewMaterialOperation": true,
+      "sourceAndManualNullBindingsKept": true,
+      "preparedReadyDoesNotSubmit": true,
+      "coldAppliedOriginalRequestReplayUnchanged": true,
+      "formalPrimaryAndBackupUnchangedAcrossDiagnostics": true,
+      "independentRealVersionUpdateRejectsOldGrant": true,
+      "conflictColdReadBytesUnchanged": true,
+      "physicalOfflineAppliedReplayVerified": true
+    },
+    "offline": {
+      "physicalOfflineNoDefaultNetwork": true,
+      "originalAppliedRequestColdReplayUnchanged": true,
+      "actualIndependentVersionChangeBlocksOldGrant": true,
+      "pendingConflictColdReadDidNotExecute": true,
+      "formalColdStatusMaterialsAndSubmissionHistoryReadable": true,
+      "oldSourceNoticeVisible": true,
+      "formalPrimaryAndBackupBytesUnchanged": true
+    }
+  },
+  "oldData": {
+    "filesRetained": 129,
+    "filesByteUnchanged": 127,
+    "updatedFormalPrimaryAndBackup": 2,
+    "newSyntheticDiagnosticFiles": 7,
+    "finalFileCount": 136,
+    "allOldBusinessEntitiesAndHistoryPreserved": true
+  },
+  "formalFinalCounts": {
+    "tasks": 7,
+    "notices": 5,
+    "checklistItems": 9,
+    "operations": 14,
+    "proposals": 16
+  },
+  "formalPendingProposals": 0,
+  "otherThreeProjectBundlesUnchanged": true,
+  "otherAppsNotStoppedReinstalledOrLaunched": true,
+  "wifiOriginalStateConnectionSsidAndDefaultNetworkRestored": true,
+  "usbMappingsUnchangedAtEnd": true,
+  "appStopped": true,
+  "hostStrictTsFiles": 37,
+  "hostCheckExecutions": 740,
+  "hostCountsMayOverlap": true,
+  "githubWrites": false,
+  "pushed": false,
+  "merged": false,
+  "limits": [
+    "T17/T20/T21 model/tool/card integration not claimed",
+    "Material rename/remove/source rebind remain unsupported",
+    "No real model, voice, hardware storage failure, full device matrix, CI, formal reviewer approval or final project acceptance",
+    "Controlled missing-source fault is not a physical disk/power failure",
+    "Old v1/v2 receipt compatibility relies on host probes with actual legacy source; this Harmony round preserved legacy files and read legacy formal data",
+    "Application feedback/confirmation is at the top of the page and may require scrolling; complete A/T21 user interaction acceptance remains separate",
+    "CLI space-containing synthetic input hit a parameter error; underscore ASCII fixtures used, not a complete Unicode/input-method acceptance",
+    "Existing independent NoticeImport focus fix 792959b is still separate from T22",
+    "OS refused installed HAP binary readback; build artifact hash, official install result, runtime controls and retained application identity verified instead"
+  ]
+}

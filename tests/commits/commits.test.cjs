@@ -83,6 +83,25 @@ async function confirmed(h, proposal) { return ok(await h.services.confirmation.
 async function applied(h, input = draft()) { const proposal = await staged(h, input), request = await confirmed(h, proposal); return { proposal, request, receipt: ok(await h.services.confirmation.apply(request)) }; }
 async function bytes(h) { return fs.readFile(path.join(h.root, 'task-store.json'), 'utf8'); }
 
+for (const failure of ['write:task-store.tmp.json', 'flush:task-store.tmp.json', 'read:task-store.tmp.json',
+  'write:task-store.backup.tmp.json', 'flush:task-store.backup.tmp.json', 'replace:task-store.backup.json', 'replace:task-store.json']) {
+  test('T22 real file failure preserves task/material/history and explicitly retries once: ' + failure, async t => {
+    const h = await harness(t), initial = await applied(h, materialDraft()), beforeTask = initial.receipt.tasks[0];
+    const change = edit(beforeTask, { status: 'ready' });
+    change.checklistUpdates = initial.receipt.checklistItems.map(item => ({ itemId: item.id, state: 'prepared' }));
+    const p = await staged(h, draft(2, { changes: [change] })), request = await confirmed(h, p), before = await bytes(h);
+    h.files.fail = failure; bad(await h.services.confirmation.apply(request), 'STORAGE_FAILED'); assert.equal(await bytes(h), before);
+    let detail = ok(await h.tasks.get(beforeTask.id)); assert.equal(detail.task.version, 1);
+    assert.ok(detail.checklistItems.every(item => item.state === 'pending' && item.confirmedAt === null));
+    assert.equal(ok(await h.tasks.history(beforeTask.id)).changes.length, 1);
+    const receipt = ok(await h.services.confirmation.apply(request)); assert.equal(receipt.operationId, request.operationId);
+    detail = ok(await h.tasks.get(beforeTask.id)); assert.equal(detail.task.status, 'ready'); assert.equal(detail.task.version, 2);
+    assert.ok(detail.checklistItems.every(item => item.state === 'prepared' && item.confirmedAt === receipt.confirmedAt));
+    const saved = await bytes(h); assert.deepEqual(ok(await h.reopen().confirmation.apply(request)), receipt); assert.equal(await bytes(h), saved);
+    assert.equal(ok(await h.tasks.history(beforeTask.id)).changes.length, 2);
+  });
+}
+
 test('staging writes only a pending proposal and reserves IDs; task/source not yet formal', async t => {
   const h = await harness(t), p = await staged(h); const s = ok(await h.store.read());
   assert.equal(s.revision, 1); assert.equal(p.expectedRevision, 1); assert.equal(s.tasks.length, 0);
@@ -136,7 +155,7 @@ test('uncommitted authorization is lost on restart and never auto-executes', asy
   bad(await reopened.confirmation.apply(request), 'CONFIRMATION_REQUIRED');
   assert.equal(ok(await reopened.proposals.get(p.id)).state, 'pending'); assert.equal(await bytes(h), before);
   const newlyConfirmed = ok(await reopened.confirmation.confirm(p.id, 1));
-  assert.notEqual(newlyConfirmed.operationId, request.operationId); ok(await reopened.confirmation.apply(newlyConfirmed));
+  assert.equal(newlyConfirmed.operationId, request.operationId); ok(await reopened.confirmation.apply(newlyConfirmed));
 });
 test('cancelled proposal never creates tasks; cancel is idempotent and revokes old grant', async t => {
   const h = await harness(t), p = await staged(h), request = await confirmed(h, p);
@@ -333,10 +352,12 @@ test('same operation with appended new changes is rejected rather than silently 
   bad(await h.services.confirmation.apply({ ...request, changes: [{ title: 'different' }] }), 'INVALID_ARGUMENT');
   assert.equal(await bytes(h), before);
 });
-test('ID generation collisions cannot replace a saved operation or proposal', async t => {
-  const h = await harness(t), { receipt } = await applied(h); h.clock.nextId = () => receipt.operationId.slice('operation-'.length);
-  const p = await staged(h, draft(2)); const before = await bytes(h);
-  bad(await h.services.confirmation.confirm(p.id, 3), 'INVALID_ARGUMENT'); assert.equal(await bytes(h), before);
+test('operation identity collision with an opaque reserved record is refused before staging', async t => {
+  const h = await harness(t), snapshot = new BusinessSnapshot();
+  const { taskProposalOperationId } = require('../../client/entry/src/main/ets/domain/OperationIdentity.ts');
+  snapshot.operations = [{ operationId: taskProposalOperationId('proposal-fixed'), legacy: true }];
+  ok(await h.store.save(snapshot, 0)); h.clock.nextId = () => 'fixed'; const before = await bytes(h);
+  bad(await h.services.proposals.stage(draft(1)), 'INVALID_ARGUMENT'); assert.equal(await bytes(h), before);
 });
 
 test('material stage reserves stable client IDs but creates no formal task/source/material', async t => {
@@ -386,7 +407,7 @@ test('material authorization lost before commit requires confirmation again but 
   const h = await harness(t), p = await staged(h, materialDraft()), request = await confirmed(h, p), reopened = h.reopen();
   h.files.fail = 'replace:task-store.json'; bad(await h.services.confirmation.apply(request), 'STORAGE_FAILED');
   bad(await reopened.confirmation.apply(request), 'CONFIRMATION_REQUIRED'); const before = await bytes(h);
-  const next = ok(await reopened.confirmation.confirm(p.id, 1)); assert.notEqual(next.operationId, request.operationId);
+  const next = ok(await reopened.confirmation.confirm(p.id, 1)); assert.equal(next.operationId, request.operationId);
   const receipt = ok(await reopened.confirmation.apply(next)); assert.deepEqual(receipt.checklistItems, p.checklistItems);
   assert.equal(JSON.parse(before).checklistItems.length, 0); assert.equal(ok(await h.store.read()).checklistItems.length, 2);
 });
@@ -448,12 +469,14 @@ test('manual source-free materials and existing Unicode source IDs are supported
   const result = await applied(h, existing); assert.deepEqual(result.receipt.notices, []);
   assert.equal(ok(await h.store.read()).notices.length, 1);
 });
-test('existing task material changes are explicitly deferred to T22; normal task edits remain supported', async t => {
+test('T22 append on an existing task stages without changing formal data, then atomically adds pending material', async t => {
   const h = await harness(t), task = (await applied(h, materialDraft())).receipt.tasks[0], change = edit(task, {});
-  change.checklistCreates = [{ label: 'new on existing', sourceNoticeId: null }]; const before = await bytes(h);
-  bad(await h.services.proposals.stage(draft(2, { changes: [change] })), 'INVALID_ARGUMENT'); assert.equal(await bytes(h), before);
-  change.checklistCreates = []; const { receipt } = await applied(h, draft(2, { changes: [change] }));
-  assert.deepEqual(receipt.checklistItems, []); assert.deepEqual(receipt.changedTaskIds, []);
+  change.checklistCreates = [{ label: 'new on existing', sourceNoticeId: null }];
+  const p = await staged(h, draft(2, { changes: [change] }));
+  assert.equal(p.recordType, 't16.proposal.v3'); assert.equal(ok(await h.store.read()).checklistItems.length, 2);
+  const receipt = ok(await h.services.confirmation.apply(await confirmed(h, p)));
+  assert.equal(receipt.tasks[0].version, 2); assert.equal(receipt.checklistItems[0].state, 'pending');
+  assert.equal(ok(await h.store.read()).checklistItems.length, 3);
 });
 function legacy(snapshot) {
   for (const p of snapshot.proposals) { p.recordType = 't16.proposal.v1'; delete p.checklistItems; }

@@ -3,6 +3,7 @@ import { ArkFilePort } from '../adapters/storage/ArkFilePort';
 import { CommitProbeReport, stageCommitProbe, confirmCommitProbe, cancelCommitProbe, readCommitProbe } from '../data/diagnostics/CommitProbe';
 import { NoticeRecoveryReport, beginNoticeRecoveryProbe, inspectNoticeRecoveryProbe,
   confirmNoticeRecoveryProbe, cancelNoticeRecoveryProbe } from '../data/diagnostics/NoticeRecoveryProbe';
+import { MaterialProbeReport, stageMaterialProbe, failMaterialProbe, retryMaterialProbe, readMaterialProbe, conflictMaterialProbe } from '../data/diagnostics/MaterialProbe';
 
 @Entry
 @Component
@@ -10,6 +11,28 @@ struct CommitCheck {
   @State busy: boolean = false;
   @State detail: string = '仅使用独立目录的人工数据，不调用模型。';
   @State recoveryDetail: string = 'T19 恢复验证尚未开始；每个新场景使用单独合成目录。';
+  @State materialDetail: string = 'T22 材料故障验证尚未开始，仅操作隔离合成数据。';
+
+  private async material(action: string): Promise<void> {
+    if (this.busy) return;
+    this.busy = true;
+    try {
+      const context = this.getUIContext().getHostContext() as common.UIAbilityContext;
+      const index = new ArkFilePort(context.filesDir, 'campus-ddl-t22-index');
+      await index.ensureDirectory('');
+      const namespace: string = action === 'stage' ? 'campus-ddl-t22-' + Date.now().toString() : await index.readText('last.txt');
+      if (!/^campus-ddl-t22-\d+$/.test(namespace)) throw new Error('Invalid synthetic namespace');
+      const files = new ArkFilePort(context.filesDir, namespace);
+      let report: MaterialProbeReport;
+      if (action === 'stage') { report = await stageMaterialProbe(files); await index.writeText('last.txt', namespace); }
+      else if (action === 'fail') report = await failMaterialProbe(files);
+      else if (action === 'retry') report = await retryMaterialProbe(files);
+      else if (action === 'conflict') report = await conflictMaterialProbe(files);
+      else report = await readMaterialProbe(files);
+      this.materialDetail = '通过：T22 / ' + report.phase + ' / revision=' + report.revision + '\n' + report.checks.join('\n');
+    } catch (error) { this.materialDetail = '未通过：' + (error as Error).message + '\n正式数据未参与此诊断。'; }
+    finally { this.busy = false; }
+  }
 
   private async recovery(action: string, scenario: string = 'apply-failure'): Promise<void> {
     if (this.busy) return;
@@ -67,6 +90,15 @@ struct CommitCheck {
         Button('取消人工方案').id('t16-cancel').enabled(!this.busy).onClick(() => { this.run('cancel'); })
         Button('3. 重启读取与旧操作重试').id('t16-read').enabled(!this.busy).onClick(() => { this.run('read'); })
         Text(this.busy ? '正在验证…' : this.detail).id('t16-result').fontSize(16).copyOption(CopyOptions.InApp)
+        Divider().margin({ top: 18, bottom: 8 })
+        Text('T22 材料与状态写失败验证').fontSize(22).fontWeight(FontWeight.Bold)
+        Text('独立人工目录：先暂存材料准备方案，再单独确认真实写失败；重启后仍须重新明确确认重试。不会操作正式任务或调用模型。').fontSize(14)
+        Button('T22 创建合成材料方案').id('t22-probe-stage').enabled(!this.busy).onClick(() => { this.material('stage'); })
+        Button('T22 确认并触发合成写失败').id('t22-probe-fail').enabled(!this.busy).onClick(() => { this.material('fail'); })
+        Button('T22 重新确认并重试原操作').id('t22-probe-retry').enabled(!this.busy).onClick(() => { this.material('retry'); })
+        Button('T22 只读恢复与回执重放').id('t22-probe-read').enabled(!this.busy).onClick(() => { this.material('read'); })
+        Button('T22 验证独立版本冲突').id('t22-probe-conflict').enabled(!this.busy).onClick(() => { this.material('conflict'); })
+        Text(this.busy ? '正在验证T22…' : this.materialDetail).id('t22-probe-result').fontSize(15).copyOption(CopyOptions.InApp)
         Divider().margin({ top: 18, bottom: 8 })
         Text('T19 通知保存与恢复验证').fontSize(22).fontWeight(FontWeight.Bold)
         Text('仅用于开发：复用正式通知确认核心，不调用模型或语音。每次创建使用全新合成目录，现有任务不受影响。').fontSize(14)
