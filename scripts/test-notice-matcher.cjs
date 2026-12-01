@@ -76,15 +76,23 @@ test('无课程、标题相近 → unique', () => {
   assert.ok(m.candidates[0].reasons.includes('标题相近'));
 });
 
-test('buildUpdateProposal：更新而非新建、追加来源与材料、保留用户确认字段', () => {
+test('课程冲突：标题相近但课程不同 → 不当作候选', () => {
+  const m = matchSupplementNotice(supplement({ course: '数据库', title: '课程报告' }),
+    [task('t1', '课程报告', '英语')]);
+  assert.equal(m.kind, 'none');
+  assert.equal(m.candidates.length, 0);
+});
+
+test('buildUpdateProposal：更新而非新建、追加来源、保留用户确认字段、不带材料', () => {
   const selected = task('t1', '数据库实验报告', '数据库', 3, ['n0'], {
     deadlinePrecision: 'exact', dueAt: '2026-11-20T23:59:00+08:00',
     priority: 'high', remainingMinutes: 60, status: 'in_progress', submissionChannel: '学习通'
   });
   const p = buildUpdateProposal(selected,
     supplement({ course: '数据库', title: '数据库实验报告', deadlinePrecision: 'unknown',
-      deadlineDate: null, dueAt: null, submissionChannel: null, materials: ['补充材料A', '补充材料B'] }),
-    notice('n1', '补充：还需交演示视频'), 'session-1', 7);
+      deadlineDate: null, dueAt: null, submissionChannel: null, materials: [] }),
+    notice('n1', '补充：截止提前'), 'session-1', 7);
+  assert.ok(p !== null);
   assert.equal(p.sessionId, 'session-1');
   assert.equal(p.expectedRevision, 7);
   assert.equal(p.changes.length, 1);
@@ -102,11 +110,18 @@ test('buildUpdateProposal：更新而非新建、追加来源与材料、保留�
   assert.equal(change.draft.status, 'in_progress');
   // 来源追加（去重）
   assert.deepEqual(change.draft.noticeIds, ['n0', 'n1']);
-  // 新材料绑定到补充通知来源
-  assert.deepEqual(change.checklistCreates.map(c => c.label), ['补充材料A', '补充材料B']);
-  assert.ok(change.checklistCreates.every(c => c.sourceNoticeId === 'n1'));
+  // 不带材料（update 不追加 checklistCreates）
+  assert.deepEqual(change.checklistCreates, []);
   // 只携带新的补充通知
   assert.deepEqual(p.notices.map(n => n.id), ['n1']);
+});
+
+test('buildUpdateProposal：update 带新材料 → 返回 null（材料追加走 T22）', () => {
+  const selected = task('t1', '数据库实验报告', '数据库', 1, ['n0']);
+  const p = buildUpdateProposal(selected,
+    supplement({ course: '数据库', title: '数据库实验报告', materials: ['补充材料A'] }),
+    notice('n1'), 's', 1);
+  assert.equal(p, null);
 });
 
 test('buildUpdateProposal：补充通知给了新截止 → 用新截止', () => {

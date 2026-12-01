@@ -57,11 +57,20 @@ export function matchSupplementNotice(notice: SupplementNoticeInput, tasks: Task
   for (const task of tasks) {
     const reasons: string[] = [];
     let score: number = 0;
-    if (course.length > 0 && task.course !== null && text(task.course) === course) {
-      score += 3;
-      reasons.push('课程一致');
-    }
-    if (title.length > 0 && titleOverlap(title, text(task.title))) {
+    const taskCourse: string = text(task.course);
+    const titleHit: boolean = title.length > 0 && titleOverlap(title, text(task.title));
+    if (course.length > 0) {
+      // 通知有课程：只匹配课程一致的；课程不同即冲突，不当作候选（标题相近也不能直接更新）
+      if (taskCourse === course) {
+        score += 3;
+        reasons.push('课程一致');
+        if (titleHit) {
+          score += 2;
+          reasons.push('标题相近');
+        }
+      }
+    } else if (titleHit) {
+      // 通知无课程：靠标题相近判断
       score += 2;
       reasons.push('标题相近');
     }
@@ -85,9 +94,13 @@ function mergedDeadline(selected: Task, notice: SupplementNoticeInput): { precis
   return { precision: selected.deadlinePrecision, date: selected.deadlineDate, due: selected.dueAt };
 }
 
-/** 生成「更新原任务」的变更草案：追加来源与新材料，保留优先级/工时/状态等用户确认字段。 */
+/** 生成「更新原任务」的变更草案：追加来源、保留优先级/工时/状态等用户确认字段。
+ * 补充通知带新材料时返回 null：update 追加材料是 T22，当前 T16 只允许「新建任务」携带 checklistCreates。 */
 export function buildUpdateProposal(selected: Task, notice: SupplementNoticeInput, newNotice: Notice,
-  sessionId: string, expectedRevision: number): ProposalDraft {
+  sessionId: string, expectedRevision: number): ProposalDraft | null {
+  if (notice.materials.length > 0) {
+    return null;
+  }
   const draft: TaskDraft = new TaskDraft();
   draft.title = text(notice.title).length > 0 ? text(notice.title) : selected.title;
   draft.course = notice.course !== null ? optionalText(notice.course) : selected.course;
@@ -108,12 +121,7 @@ export function buildUpdateProposal(selected: Task, notice: SupplementNoticeInpu
   change.taskId = selected.id;
   change.expectedVersion = selected.version;
   change.draft = draft;
-  change.checklistCreates = notice.materials.map((label: string) => {
-    const item: ChecklistCreateDraft = new ChecklistCreateDraft();
-    item.label = label;
-    item.sourceNoticeId = newNotice.id;
-    return item;
-  });
+  change.checklistCreates = [];
 
   const proposal: ProposalDraft = new ProposalDraft();
   proposal.sessionId = sessionId;
