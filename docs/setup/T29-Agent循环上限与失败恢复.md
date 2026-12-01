@@ -8,7 +8,7 @@
 ## 1. 完成内容
 
 - 新增 `client/entry/src/main/ets/agent/AgentRecovery.ts`：循环上限常量、失败归类、恢复决策、单次运行预算。
-- 新增 `scripts/test-agent-recovery.cjs`：严格 TS 检查 + 4 项逻辑检查全部通过。
+- 新增 `scripts/test-agent-recovery.cjs`：严格 TS 检查 + 5 项逻辑检查全部通过。
 
 ## 2. 规则
 
@@ -25,7 +25,7 @@
 
 ## 4. 主机自测
 
-`node scripts/test-agent-recovery.cjs`：4 项（归类、断网/超时有限重试、工具失败/模型错误/非法回包决策、步数/修复/重复预算）。
+`node scripts/test-agent-recovery.cjs`：5 项（归类、断网/超时有限重试、工具失败/模型错误/非法回包决策、取消/后台/上限/授权/配置/版本冲突/存储失败/存储恢复决策、步数/修复/重复预算）。
 
 ## 5. 待 A/C 对齐（已同步到 PR）
 
