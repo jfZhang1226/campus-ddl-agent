@@ -46,8 +46,8 @@ T06 已于 2026-10-27 通过 [PR #4](https://github.com/jfZhang1226/campus-ddl-a
 
 | 交付 | 内容 | 状态 |
 |---|---|---|
-| [T32 Android 真机回归](setup/T32-Android兼容回归.md) | PR18 候选的文本模型、确认保存、任务、截止弹窗、安排、历史及冷启动/离线回读 | 2026-12-01 Android 16 / API 36 通过；完整模型闭环使用隔离包验；获授权卸载后正式包重装及同签名覆盖安装成功，不等于鸿蒙当前 head 通过 |
-| [机读证据](setup/evidence/t32-android-pr18-20261201.json) | 设备条件、签名冲突与授权处理、场景结果、本地文件和截图哈希 | 真实模型调用 1 次；旧包数据经授权清除；未验证语音、提醒到点或鸿蒙对照 |
+| [T32 Android 与 HarmonyOS 真机回归](setup/T32-Android兼容回归.md) | PR18 候选的文本模型、确认保存、任务、详情、安排、历史及冷启动/离线回读 | 2026-12-01 两端核心闭环通过；HarmonyOS 同包更新、签名恢复和离线回读通过 |
+| [Android 证据](setup/evidence/t32-android-pr18-20261201.json) / [HarmonyOS 证据](setup/evidence/t32-harmony-pr18-20261201.json) | 设备条件、签名处理、场景结果、产物与截图哈希 | 未验证语音、提醒到点、release 签名或 iOS |
 
 ## A 的 T13 通知输入与创建确认卡
 

@@ -1,0 +1,133 @@
+{
+  "recordedAt": "2026-12-01",
+  "task": "T32 HarmonyOS dedicated user-app candidate regression",
+  "candidateHead": "a77f6c73e9578295a9974c3fe6d72ddaf01fc2c4",
+  "clientSourceCommit": "74691aba29ae95b5d1c0de2927ae0aac6704f8a9",
+  "device": {
+    "model": "HUAWEI Pura 70 ADY-AL10",
+    "softwareVersion": "ADY-AL10 7.0.0.109(SP6C00E105R5P2)",
+    "ohosFullName": "OpenHarmony-7.0.0.105",
+    "apiLevel": 26
+  },
+  "preUpdate": {
+    "bundleName": "com.campusddl.noticeprobe",
+    "versionName": "0.11.0",
+    "versionCode": 1100,
+    "launchBlocked": true,
+    "launchErrorCode": 10106105,
+    "launchError": "The target application is under control. The application is suspected of malicious behavior and is restricted from launching by the appStore",
+    "systemPrompt": "application expired",
+    "businessDataCompared": false
+  },
+  "signing": {
+    "profileBundleName": "com.campusddl.noticeprobe",
+    "profileType": "debug",
+    "profileVerified": true,
+    "profileMessage": "OK",
+    "profileAppIdentifier": "6918749186031578967",
+    "validity": {
+      "notBefore": "2026-12-01 17:04:59 +08:00",
+      "notAfter": "2027-12-01 17:04:59 +08:00"
+    },
+    "appCertificateSha256": "032A5CF865AF7C1FFCFE5A84A6097165C648901D2AFD7310C7306BBF74B39563",
+    "verifyApp": {
+      "signatureBlockVersion": 3,
+      "codeSignVerified": true,
+      "permissionSignVerified": true,
+      "digestVerified": true
+    },
+    "signingMaterialCommitted": false
+  },
+  "build": {
+    "exportBaseRevision": "a77f6c73e9578295a9974c3fe6d72ddaf01fc2c4",
+    "command": "hvigorw assembleHap --mode module -p product=default -p module=entry@default --no-daemon",
+    "result": "BUILD SUCCESSFUL",
+    "tasks": {
+      "total": 33,
+      "executed": 25,
+      "upToDate": 8
+    },
+    "signedHap": {
+      "fileName": "entry-default-signed.hap",
+      "bytes": 8088771,
+      "sha256": "49c43e0f6d902f24d4057ed8e100f27fa78a215ea8d2efa87a2bebc9c182e18e"
+    },
+    "unsignedHap": {
+      "fileName": "entry-default-unsigned.hap",
+      "bytes": 8032715,
+      "sha256": "3cd7c2b15f8a9ce4ebc1f0cb33a66cc98213781c2eaffff2e8dacb24b278916a"
+    },
+    "modulesAbcSha256": "f2c79f5c350394b002eb1725ff51747f6bb0456920b738b7fa64d3a50bf8240e",
+    "signedUnsignedAbcEqual": true
+  },
+  "installation": {
+    "uninstallExecuted": false,
+    "installCommand": "hdc shell bm install -p /data/local/tmp/pr18-noticeprobe-signed.hap",
+    "result": "install bundle successfully",
+    "bundleName": "com.campusddl.noticeprobe",
+    "versionName": "0.11.0",
+    "versionCode": 1100,
+    "firstInstallTimeEpochMs": 1794668006228,
+    "firstInstallTimePreserved": true,
+    "updateTimeEpochMs": 1796116599140,
+    "coldLaunchStatus": "start ability successfully"
+  },
+  "modelCalls": {
+    "authenticationProbe": 1,
+    "productFlowNoticeExtraction": 1,
+    "totalSuccessful": 2
+  },
+  "gateway": {
+    "baseUrl": "http://127.0.0.1:8000",
+    "transport": "hdc rport tcp:8000 tcp:8000",
+    "temporaryTestTokenUsed": true,
+    "temporaryTestTokenClearedAfterValidation": true,
+    "providerKeyLocation": "host server environment only",
+    "usbForwardMappingAtEnd": "empty",
+    "gatewayProcessAtEnd": "stopped"
+  },
+  "scenarios": {
+    "fourTabsRendered": true,
+    "settingsSecureSave": true,
+    "gatewayRestoredAfterForceStop": true,
+    "realNoticeExtracted": true,
+    "explicitScreenConfirmation": true,
+    "taskSaved": true,
+    "taskListCount": {
+      "visible": 1,
+      "total": 1
+    },
+    "taskDetailRendered": true,
+    "schedulePageRendered": true,
+    "coldRestartRestoredConversation": true,
+    "coldRestartRestoredTask": true,
+    "offlineHistoryReadback": true,
+    "offlineTaskReadback": true,
+    "temporaryGatewayRemovedBeforeOfflineReadback": true,
+    "taskAndHistoryRetainedAfterCredentialClear": true,
+    "applicationCrashObserved": false
+  },
+  "screenEvidence": {
+    "pr18-harmony-baseline.jpeg": "635f06fad27a77b559a3e7af00eee78dceaa2739d90e83be2b5d1d3f655078db",
+    "pr18-harmony-home.jpeg": "7223233f59a853ea5d29ad3ec4a43c08ad51e4c96bd1eb8a7cfdf1c2581c8526",
+    "pr18-harmony-settings.jpeg": "c53113ba8f1a6cb5c2d580202556f1ae65a2994ddc2e701ba41a85d999dbfcdc",
+    "pr18-harmony-model3.jpeg": "8ff8ee8ef943c8b43c790eda8b6bcde70a858fdcc4399b50f94b80b604c01ec9",
+    "pr18-harmony-saved.jpeg": "2a8b2f3e57d984bb6284c5dffb7d489cdad8c841b85ea9900ad99433f29787de",
+    "pr18-harmony-task1.jpeg": "7707215602cd7475cc53a6dab6d397e7142f9f7d3a74e58857d68ec9ab201546",
+    "pr18-harmony-cold.jpeg": "27b1bb3e6e3e05918ce4a4c8d7e807feb09924a7e595f7f62fd825cf7533793a",
+    "pr18-harmony-cold-task.jpeg": "5c9eb0fc7a7f5be72d6dbb929947f9f14a3730d73c87c3520053a74ff45c336f",
+    "pr18-harmony-offline.jpeg": "df146f0644f5bc95ed5c5a8e7ce61d4d7d7d45a467977761b935ad153e26104d",
+    "pr18-harmony-offline-task.jpeg": "bb848a68fa2c232db6413341150cfc05a07b4f552c7e81dd777b7cc2d12c94fa",
+    "pr18-harmony-detail.jpeg": "3a828b6356e5b7257b3c97aa6a4b578740bfc1399427e7f44d13678b13a4b193",
+    "pr18-harmony-schedule.jpeg": "f1940d0ebb7d546a818726d8bf3c3af12f0c2a27955c1ddf41aa6756f89ceca3",
+    "pr18-harmony-credentials-cleared.jpeg": "552548d7511ebe4ab13c25710e47f711bb0b5913906fef272b8018239b901755"
+  },
+  "limitations": [
+    "The previously installed app was already expired and could not launch, so pre-update task/session counts could not be compared.",
+    "The package retained its first-install timestamp and was updated without uninstall, but this does not prove byte-for-byte preservation of old business data.",
+    "The same notice produced two materials on HarmonyOS versus three on Android because the model output varied.",
+    "No microphone, ASR, TTS, reminder delivery, release-profile distribution or iOS validation was performed.",
+    "A temporary test gateway token was used to avoid host text-injection incompatibility and was cleared from the app afterwards."
+  ],
+  "secretsCommitted": false
+}
