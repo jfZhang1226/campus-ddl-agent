@@ -98,7 +98,7 @@
   ],
   "checkExecutions": 737,
   "countsMayOverlap": true,
-  "strictDomainTsFiles": 35,
+  "strictDomainTsFiles": 36,
   "artifacts": [
     {
       "file": "T22-Harmony-unsigned.hap",

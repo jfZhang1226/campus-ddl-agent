@@ -1,0 +1,231 @@
+{
+  "recordedAt": "2026-12-01",
+  "task": "T22 Android validation",
+  "sourceCommit": "f6dcab7133c1d1802bf7068b4707529c3e9f815e",
+  "baseMain": "db51616bcbd8030f3d953ed07589ef84821fd4a9",
+  "formalUiSource": "a04b2af02cbac69fee39d0251b91c32ef504c591",
+  "productionInvariance": {
+    "earlierFormalSource": "a04b2af02cbac69fee39d0251b91c32ef504c591",
+    "finalSource": "f6dcab7133c1d1802bf7068b4707529c3e9f815e",
+    "unchangedClientFiles": 136,
+    "changedFiles": [
+      "client/entry/src/main/ets/data/diagnostics/MaterialProbe.ts",
+      "client/entry/src/main/ets/pages/CommitCheck.ets"
+    ],
+    "formalControllerDomainStorageAndTaskMaterialsIdentical": true
+  },
+  "device": {
+    "model": "PJE110",
+    "android": "16",
+    "api": 36
+  },
+  "hostSuites": [
+    {
+      "suite": "materials",
+      "checks": 50,
+      "exitCode": 0,
+      "sourceCommit": "f6dcab7133c1d1802bf7068b4707529c3e9f815e",
+      "rerunOnFinalSource": true
+    },
+    {
+      "suite": "storage",
+      "checks": 106,
+      "exitCode": 0,
+      "sourceCommit": "cdfddec7d82a24a5e5e47c111286646e0cd73acb",
+      "rerunOnFinalSource": false
+    },
+    {
+      "suite": "tasks",
+      "checks": 85,
+      "exitCode": 0,
+      "sourceCommit": "cdfddec7d82a24a5e5e47c111286646e0cd73acb",
+      "rerunOnFinalSource": false
+    },
+    {
+      "suite": "commits",
+      "checks": 99,
+      "exitCode": 0,
+      "sourceCommit": "f6dcab7133c1d1802bf7068b4707529c3e9f815e",
+      "rerunOnFinalSource": true
+    },
+    {
+      "suite": "chat",
+      "checks": 29,
+      "exitCode": 0,
+      "sourceCommit": "cdfddec7d82a24a5e5e47c111286646e0cd73acb",
+      "rerunOnFinalSource": false
+    },
+    {
+      "suite": "history",
+      "checks": 66,
+      "exitCode": 0,
+      "sourceCommit": "cdfddec7d82a24a5e5e47c111286646e0cd73acb",
+      "rerunOnFinalSource": false
+    },
+    {
+      "suite": "agent",
+      "checks": 15,
+      "exitCode": 0,
+      "sourceCommit": "cdfddec7d82a24a5e5e47c111286646e0cd73acb",
+      "rerunOnFinalSource": false
+    },
+    {
+      "suite": "task-agent",
+      "checks": 24,
+      "exitCode": 0,
+      "sourceCommit": "cdfddec7d82a24a5e5e47c111286646e0cd73acb",
+      "rerunOnFinalSource": false
+    },
+    {
+      "suite": "notice-import",
+      "checks": 19,
+      "exitCode": 0,
+      "sourceCommit": "cdfddec7d82a24a5e5e47c111286646e0cd73acb",
+      "rerunOnFinalSource": false
+    },
+    {
+      "suite": "notice-save",
+      "checks": 51,
+      "exitCode": 0,
+      "sourceCommit": "cdfddec7d82a24a5e5e47c111286646e0cd73acb",
+      "rerunOnFinalSource": false
+    },
+    {
+      "suite": "notice-interaction",
+      "checks": 23,
+      "exitCode": 0,
+      "sourceCommit": "cdfddec7d82a24a5e5e47c111286646e0cd73acb",
+      "rerunOnFinalSource": false
+    },
+    {
+      "suite": "speech-probe",
+      "checks": 21,
+      "exitCode": 0,
+      "sourceCommit": "f6dcab7133c1d1802bf7068b4707529c3e9f815e",
+      "rerunOnFinalSource": true
+    },
+    {
+      "suite": "voice-chat",
+      "checks": 16,
+      "exitCode": 0,
+      "sourceCommit": "cdfddec7d82a24a5e5e47c111286646e0cd73acb",
+      "rerunOnFinalSource": false
+    },
+    {
+      "suite": "notice-chat-export",
+      "checks": 8,
+      "exitCode": 0,
+      "sourceCommit": "f6dcab7133c1d1802bf7068b4707529c3e9f815e",
+      "rerunOnFinalSource": true
+    },
+    {
+      "suite": "shared-notice-export",
+      "checks": 12,
+      "exitCode": 0,
+      "sourceCommit": "f6dcab7133c1d1802bf7068b4707529c3e9f815e",
+      "rerunOnFinalSource": true
+    },
+    {
+      "suite": "voice-chat-export",
+      "checks": 7,
+      "exitCode": 0,
+      "sourceCommit": "f6dcab7133c1d1802bf7068b4707529c3e9f815e",
+      "rerunOnFinalSource": true
+    },
+    {
+      "suite": "python-gateway",
+      "checks": 43,
+      "exitCode": 0,
+      "sourceCommit": "cdfddec7d82a24a5e5e47c111286646e0cd73acb",
+      "rerunOnFinalSource": false
+    },
+    {
+      "suite": "python-t12",
+      "checks": 66,
+      "exitCode": 0,
+      "sourceCommit": "cdfddec7d82a24a5e5e47c111286646e0cd73acb",
+      "rerunOnFinalSource": false
+    }
+  ],
+  "checkExecutions": 740,
+  "countsMayOverlap": true,
+  "strictDomainTsFiles": 37,
+  "artifacts": [
+    {
+      "file": "T22-fixed-Android.apk",
+      "sha256": "2f99a53788fb47561b3d2daa1b2c195734a72e293c6a672d3084333bb5c90ea2",
+      "bytes": 51367703
+    },
+    {
+      "file": "T22-fixed-Harmony-unsigned.hap",
+      "sha256": "540f7bf65fb2079c95c93ab177e575644959ba75c23949f20eaade456d7d1d67",
+      "bytes": 1735933
+    },
+    {
+      "sourceCommit": "f6dcab7133c1d1802bf7068b4707529c3e9f815e",
+      "file": "T22-Harmony-signed.hap",
+      "bytes": 1788649,
+      "sha256": "286e83717c503c4316d82a76a70fa868723ebe1e0094773432f07734a5ad7fb3",
+      "abcEqualsAuditedUnsigned": true,
+      "source138FilesAndEmptySigningRestored": true,
+      "existingAuthorizedSigningOnly": true,
+      "newLoginKeysOrRegistration": false
+    }
+  ],
+  "scenarios": [
+    "new proposal cold read and explicit cancel",
+    "rapid repeated confirmation creates one task and operation",
+    "new-task recovery error and material/task labels fixed and rechecked",
+    "pending materials reject ready",
+    "zero remaining effort does not finish or submit",
+    "unsaved checkbox choice does not write",
+    "material pending cold read requires explicit confirmation",
+    "prepared and ready do not automatically mean submitted",
+    "cancel submission leaves formal result unchanged",
+    "explicit submission captures immutable material/source snapshot",
+    "new requirements preserve old submission, preparation alone does not redeclare",
+    "pending material prevents resubmission",
+    "explicit resubmission retains original snapshot and preparation time",
+    "ordinary done then append explicitly reopens with unknown effort",
+    "cancelled task rejects append",
+    "isolated real missing-source replacement failure preserves main bytes",
+    "fresh owner lacks authorization; explicit retry reuses original operation ID",
+    "durable original request read-only replay",
+    "real independent version update blocks stale grant",
+    "physical offline new-process history/material/source readback"
+  ],
+  "oldFiles": {
+    "retained": 442,
+    "byteUnchanged": 438,
+    "changedBusinessPrimaryAndBackup": 2,
+    "changedPackagedRouteResources": 2,
+    "routeResourceBytesMatchApk": true,
+    "newIsolatedSyntheticFiles": 7,
+    "totalFinalFiles": 449
+  },
+  "allOldBusinessEntitiesAndHistoryPreserved": true,
+  "formalFinalCounts": {
+    "tasks": 4,
+    "notices": 3,
+    "checklistItems": 7,
+    "operations": 17,
+    "proposals": 22
+  },
+  "formalPendingProposals": 0,
+  "networkRestored": true,
+  "usbRoutesUnchanged": true,
+  "appStopped": true,
+  "scratchLayoutRemoved": true,
+  "pushed": false,
+  "merged": false,
+  "harmonyDevice": "pending",
+  "limits": [
+    "Harmony device validation pending",
+    "Formal prepare/submission cases run on a04b2af; f6dcab7 only extends two isolated diagnostic files and 136 client files are identical; final-package ordinary workflow, faults, conflicts and offline formal readback verified",
+    "Material rename/remove/source rebind not supported",
+    "T17/T20/T21 tool/card integration not claimed",
+    "No real model, voice, hardware storage failure, full device matrix, CI, formal review or final project acceptance",
+    "Prior NoticeImport focus fix 792959b remains separate and is not in installed T22 package",
+    "Controlled missing-source failure is not a physical power/storage failure"
+  ]
+}
