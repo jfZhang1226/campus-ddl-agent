@@ -1,0 +1,95 @@
+{
+  "recordedAt": "2026-12-01",
+  "task": "T41 clean-environment candidate reproduction",
+  "candidateHead": "c69f759ecab1564863ad98e6ea48eb55d6f8457b",
+  "clientSourceCommit": "74691aba29ae95b5d1c0de2927ae0aac6704f8a9",
+  "cleanClone": {
+    "method": "git clone --no-local from the local repository",
+    "scripts": 23,
+    "clientBuildPresentBeforeWork": false,
+    "clientOhModulesPresentBeforeWork": false,
+    "workingTreeBeforeBuild": "clean detached HEAD"
+  },
+  "hostChecks": {
+    "scripts": 23,
+    "allExitCodesZero": true,
+    "checks": 762,
+    "groups": {
+      "storageTasksChatHistory": 286,
+      "commitsMaterialsPlanningTaskBoard": 170,
+      "noticeImportInteractionSaveGateway": 103,
+      "agentTaskAgentRemindersWeekPlanUiMotion": 131,
+      "exportsAndVoiceController": 72
+    },
+    "logsOutsideGit": true,
+    "realModelCalls": 0,
+    "deviceActions": 0
+  },
+  "builds": {
+    "harmonyUserExport": {
+      "command": "hvigorw assembleHap --mode module -p product=default -p module=entry@default --no-daemon",
+      "result": "BUILD SUCCESSFUL",
+      "tasks": 34,
+      "exportedFiles": 188,
+      "baseRevision": "c69f759ecab1564863ad98e6ea48eb55d6f8457b",
+      "bundleName": "com.campusddl.noticeprobe",
+      "versionName": "0.11.0",
+      "versionCode": 1100,
+      "formalSaveEnabled": true,
+      "artifact": {
+        "fileName": "entry-default-unsigned.hap",
+        "bytes": 8032715,
+        "sha256": "3eaf083bb45e6e487006042b167ad238ea7162295d33d520ee465601c23b0edb",
+        "signed": false
+      }
+    },
+    "androidSharedHost": {
+      "command": "ace build apk --debug --target-platform arm64",
+      "result": "BUILD SUCCESSFUL",
+      "gradleTasksExecuted": 32,
+      "packageName": "com.campusddl.agent",
+      "minSdk": 26,
+      "targetSdk": 33,
+      "launchableActivity": "com.campusddl.agent.EntryEntryAbilityActivity",
+      "containsSharedArkTs": true,
+      "assetEntriesVerified": [
+        "assets/arkui-x/entry/ets/modules.abc",
+        "assets/arkui-x/entry/module.json",
+        "assets/arkui-x/entry/resources.index"
+      ],
+      "artifact": {
+        "fileName": "app-debug.apk",
+        "bytes": 63733134,
+        "sha256": "6a2595c8e32879e5d30de28e06f796abf3bc951f991550965d0989a0486df484"
+      }
+    }
+  },
+  "deviceEvidence": {
+    "android": "docs/setup/evidence/t32-android-pr18-20261201.json",
+    "harmonyOs": "docs/setup/evidence/t32-harmony-pr18-20261201.json",
+    "sameBusinessSource": true
+  },
+  "warnings": [
+    "Resource strings are declared in both AppScope and entry resources.",
+    "HarmonyOS-only native APIs retain cross-platform support markers in the dedicated assembly.",
+    "ArkUI router and picker APIs report deprecation warnings.",
+    "Hypium dependency warnings remain in the ohosTest target.",
+    "Several ArkUI-X native libraries cannot be stripped.",
+    "Duplicate gateway-url and gateway-token component ids remain in source."
+  ],
+  "reviewState": {
+    "pr": 18,
+    "draft": true,
+    "merged": false,
+    "latestReviewDecisionObserved": "APPROVED",
+    "approvalHeadKnown": "01c5697a45d6259046ba003922727e567d31a6ef",
+    "currentHeadFormalReviewComplete": false
+  },
+  "limitations": [
+    "This was a clean clone on the same computer and toolchain, not a second machine with a fresh network/package cache.",
+    "The clean Harmony user build is intentionally unsigned because signing material is outside Git.",
+    "Release Profile, formal distribution signing and iOS were not validated.",
+    "The PR remains Draft and must not be merged from this evidence alone."
+  ],
+  "secretsCommitted": false
+}

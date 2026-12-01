@@ -49,6 +49,13 @@ T06 已于 2026-10-27 通过 [PR #4](https://github.com/jfZhang1226/campus-ddl-a
 | [T32 Android 与 HarmonyOS 真机回归](setup/T32-Android兼容回归.md) | PR18 候选的文本模型、确认保存、任务、详情、安排、历史及冷启动/离线回读 | 2026-12-01 两端核心闭环通过；HarmonyOS 同包更新、签名恢复和离线回读通过 |
 | [Android 证据](setup/evidence/t32-android-pr18-20261201.json) / [HarmonyOS 证据](setup/evidence/t32-harmony-pr18-20261201.json) | 设备条件、签名处理、场景结果、产物与截图哈希 | 未验证语音、提醒到点、release 签名或 iOS |
 
+## A 的 T41 干净环境复现
+
+| 交付 | 内容 | 状态 |
+|---|---|---|
+| [T41 干净环境复现](setup/T41-干净环境复现.md) | 当前候选的全新 Git 克隆、23 个脚本 762 项检查、专用鸿蒙 HAP 与 Android APK 重构建 | 2026-12-01 本机干净克隆复现通过；不等于第二台电脑或正式发布验收 |
+| [T41 机读证据](setup/evidence/t41-clean-reproduction-20261201.json) | 干净克隆条件、检查分组、两端产物、警告和评审阻塞 | 业务源码与两端真机证据同源；release 签名、iOS 和最终合并仍待 |
+
 ## A 的 T13 通知输入与创建确认卡
 
 | 交付 | 内容 | 状态 |
