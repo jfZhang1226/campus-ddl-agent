@@ -79,10 +79,15 @@
   ],
   "reviewState": {
     "pr": 18,
+    "author": "Lihanc940",
     "draft": true,
     "merged": false,
     "latestReviewDecisionObserved": "APPROVED",
     "approvalHeadKnown": "01c5697a45d6259046ba003922727e567d31a6ef",
+    "authorCannotReviewOwnPr": true,
+    "currentHeadReviewRequestedFrom": [
+      "Xt-Eu-a"
+    ],
     "currentHeadFormalReviewComplete": false
   },
   "limitations": [
