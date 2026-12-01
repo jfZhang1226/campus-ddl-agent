@@ -43,14 +43,19 @@ function findBlock(plan: PlanBlock[], id: string): PlanBlock | undefined {
   return plan.find((block: PlanBlock) => block.id === id);
 }
 
+/** UTC 与 Etc/UTC 等价；其它时区原样。 */
+function tzKey(tz: string): string {
+  return tz === 'Etc/UTC' ? 'UTC' : tz;
+}
+
 /**
  * 校验重排方案是否满足 T26 的硬约束，返回违规项（空数组=通过）。
- * 1) 正式 DDL 不变；2) 已完成/锁定块保留；3) 只替换未完成且未锁定的块。
+ * 1) 正式 DDL 不变（含时区）；2) 已完成/锁定块的标志与时间均保留；3) 只替换未完成且未锁定的块。
  */
 export function validateRescheduleConstraints(beforeTasks: Task[], afterTasks: Task[],
   beforePlan: PlanBlock[], afterPlan: PlanBlock[]): string[] {
   const errors: string[] = [];
-  // 1) 正式 DDL 不变：任务截止字段不得被重排改写
+  // 1) 正式 DDL 不变：截止字段与时区不得被重排改写
   for (const before of beforeTasks) {
     const after: Task | undefined = afterTasks.find((task: Task) => task.id === before.id);
     if (after === undefined) {
@@ -58,15 +63,17 @@ export function validateRescheduleConstraints(beforeTasks: Task[], afterTasks: T
       continue;
     }
     if (after.deadlinePrecision !== before.deadlinePrecision ||
-      after.deadlineDate !== before.deadlineDate || after.dueAt !== before.dueAt) {
+      after.deadlineDate !== before.deadlineDate || after.dueAt !== before.dueAt ||
+      tzKey(after.timezone) !== tzKey(before.timezone)) {
       errors.push('任务 ' + before.id + ' 的正式 DDL 被改动');
     }
   }
-  // 2) 已完成/锁定块保留
+  // 2) 已完成/锁定块保留：时间、任务归属、以及 locked/completed 标志都必须不变
   for (const block of beforePlan) {
     if (block.locked || block.completed) {
       const after: PlanBlock | undefined = findBlock(afterPlan, block.id);
-      if (after === undefined || after.start !== block.start || after.end !== block.end || after.taskId !== block.taskId) {
+      if (after === undefined || after.start !== block.start || after.end !== block.end ||
+        after.taskId !== block.taskId || after.locked !== block.locked || after.completed !== block.completed) {
         errors.push('已完成/锁定块 ' + block.id + ' 被改动');
       }
     }

@@ -74,6 +74,24 @@ test('约束校验：移除已完成块 → 违规', () => {
   assert.ok(errs.some(e => e.includes('移除的块')));
 });
 
+test('约束校验：锁定/完成标志被清除 → 违规', () => {
+  const lockedCleared = validateRescheduleConstraints([task('t1')], [task('t1')],
+    [block('b1', 't1', { locked: true })], [block('b1', 't1', { locked: false })]);
+  assert.ok(lockedCleared.some(e => e.includes('已完成/锁定块')));
+  const completedCleared = validateRescheduleConstraints([task('t1')], [task('t1')],
+    [block('b1', 't1', { completed: true })], [block('b1', 't1', { completed: false })]);
+  assert.ok(completedCleared.some(e => e.includes('已完成/锁定块')));
+});
+
+test('约束校验：时区被改 → 违规；UTC/Etc/UTC 等价 → 通过', () => {
+  const tzChanged = validateRescheduleConstraints([task('t1', { timezone: 'Asia/Shanghai' })],
+    [task('t1', { timezone: 'UTC' })], [], []);
+  assert.ok(tzChanged.some(e => e.includes('正式 DDL 被改动')));
+  const tzEquivalent = validateRescheduleConstraints([task('t1', { timezone: 'UTC' })],
+    [task('t1', { timezone: 'Etc/UTC' })], [], []);
+  assert.deepEqual(tzEquivalent, []);
+});
+
 (async () => {
   let passed = 0;
   for (const t of tests) {
