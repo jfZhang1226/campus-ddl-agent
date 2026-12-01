@@ -132,8 +132,8 @@ struct TaskMaterials {
         Text('正式截止：' + (this.view.detail.task.dueAt || this.view.detail.task.deadlineDate || '未明确')).width('100%')
         Text('提交渠道：' + (this.view.detail.task.submissionChannel || '未指定')).width('100%')
         Text('材料勾选只表示你已准备该材料；准备完成和已提交分别确认。').fontSize(14).fontColor('#617589')
-        ForEach(this.view.materials, (item: MaterialChoice) => {
-          Button((item.state === 'prepared' ? '☑ 已准备  ' : '☐ 待准备  ') + item.label)
+        ForEach(this.view.materials, (item: MaterialChoice, index: number) => {
+          Button((this.view.materials[index].state === 'prepared' ? '☑ 已准备  ' : '☐ 待准备  ') + this.view.materials[index].label)
             .id('material-' + item.itemId).width('100%').fontSize(16)
             .enabled(!this.locked() && !['done', 'cancelled'].includes(this.view.detail!.task.status))
             .onClick(() => this.actions?.toggle(item.itemId))
@@ -208,8 +208,8 @@ struct TaskMaterials {
           TextInput({ text: this.taskName, placeholder: '人工添加普通待办' }).id('materials-new-task')
             .enabled(!this.locked()).onChange((text: string) => { this.taskName = text; })
           Button('核对新待办').id('materials-create').enabled(!this.locked()).onClick(() => this.actions?.prepareTask(this.taskName))
-          ForEach(this.tasks, (task: Task) => {
-            Button(task.title + ' · ' + this.status(task.status)).id('materials-task-' + task.id).width('100%')
+          ForEach(this.tasks, (task: Task, index: number) => {
+            Button(this.tasks[index].title + ' · ' + this.status(this.tasks[index].status)).id('materials-task-' + task.id).width('100%')
               .enabled(!this.locked()).onClick(() => this.selectTask(task.id))
           }, (task: Task) => task.id)
           this.detail()
