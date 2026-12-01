@@ -35,8 +35,17 @@ test('classifyFailure 归类', () => {
   assert.equal(classifyFailure('NETWORK'), 'network');
   assert.equal(classifyFailure('MODEL_ERROR'), 'model_error');
   assert.equal(classifyFailure('INVALID_RESPONSE'), 'invalid_response');
-  assert.equal(classifyFailure('VERSION_CONFLICT'), 'tool_failure');
-  assert.equal(classifyFailure('STORAGE_FAILED'), 'tool_failure');
+  assert.equal(classifyFailure('CANCELLED'), 'cancelled');
+  assert.equal(classifyFailure('BACKGROUND'), 'cancelled');
+  assert.equal(classifyFailure('AGENT_LIMIT'), 'cancelled');
+  assert.equal(classifyFailure('UNAUTHORIZED'), 'auth_config');
+  assert.equal(classifyFailure('CONFIG_ERROR'), 'auth_config');
+  assert.equal(classifyFailure('VERSION_CONFLICT'), 'version_conflict');
+  assert.equal(classifyFailure('STORAGE_FAILED'), 'storage_failed');
+  assert.equal(classifyFailure('CORRUPT_DATA'), 'storage_recovery');
+  assert.equal(classifyFailure('RECOVERY_REQUIRED'), 'storage_recovery');
+  assert.equal(classifyFailure('UNSUPPORTED_SCHEMA'), 'storage_recovery');
+  assert.equal(classifyFailure('NOT_FOUND'), 'tool_failure');
 });
 
 test('断网/超时：有限重试，不无限重试', () => {
@@ -52,6 +61,14 @@ test('工具失败：重试一次后转追问；模型错误：重试一次后�
   assert.equal(decideRecovery('model_error', 0), 'retry');
   assert.equal(decideRecovery('model_error', 1), 'stop');
   assert.equal(decideRecovery('invalid_response', 0), 'manual_entry');
+});
+
+test('取消/后台/上限 → 直接停；授权/配置 → 停；版本冲突 → 追问；存储失败 → 重试；存储恢复 → 停', () => {
+  assert.equal(decideRecovery('cancelled', 0), 'stop');
+  assert.equal(decideRecovery('auth_config', 0), 'stop');
+  assert.equal(decideRecovery('version_conflict', 0), 'clarify');
+  assert.equal(decideRecovery('storage_failed', 0), 'retry');
+  assert.equal(decideRecovery('storage_recovery', 0), 'stop');
 });
 
 test('RunBudget：步数/修复/重复查询上限', () => {

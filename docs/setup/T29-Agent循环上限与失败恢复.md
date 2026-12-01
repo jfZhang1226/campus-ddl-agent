@@ -14,8 +14,8 @@
 
 常量：`MAX_AGENT_STEPS=8`、`MAX_STRUCTURE_REPAIRS=1`、`MAX_CONSECUTIVE_DUPLICATES=2`、`MAX_NETWORK_RETRIES=1`。
 
-- `classifyFailure(errorCode)`：把 `TIMEOUT/NETWORK/MODEL_ERROR/INVALID_RESPONSE` 与工具错误（NOT_FOUND/VERSION_CONFLICT/STORAGE_FAILED 等）归类为 `network/timeout/tool_failure/model_error/invalid_response`。
-- `decideRecovery(kind, retries)`：断网/超时→有限重试后停（保留输入与草案）；工具失败→重试一次后转追问；模型错误→重试一次后停；非法回包→人工录入。
+- `classifyFailure(errorCode)`：细分为 `network/timeout/model_error/invalid_response/cancelled/auth_config/version_conflict/storage_failed/storage_recovery/tool_failure`。取消/后台/上限→cancelled；未授权/限流/配置错→auth_config；版本冲突→version_conflict；写入未确认→storage_failed；损坏/需恢复/版本不支持→storage_recovery。
+- `decideRecovery(kind, retries)`：取消/后台/上限→直接停；授权/配置→停并提示；版本冲突→重读差异后用户再确认（不直接改 expectedRevision 重试）；写入未确认→核对回执后用原 request 重试；存储恢复→停并提示；断网/超时→有限重试后停；工具失败→重试一次后转追问；模型错误→重试一次后停；非法回包→人工录入。
 - `RunBudget`：记录步骤/修复/连续重复查询，超过上限返回 true。
 
 ## 3. 边界（不是本 PR 做的）
