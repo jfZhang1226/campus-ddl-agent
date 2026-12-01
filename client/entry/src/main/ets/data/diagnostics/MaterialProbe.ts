@@ -4,6 +4,7 @@ import { TaskDraft } from '../../domain/TaskContracts';
 import { BusinessSnapshot } from '../../domain/StorageModels';
 import { CommitServices } from '../CommitServices';
 import { LocalStore } from '../LocalStore';
+import { TaskRepository } from '../TaskRepository';
 import { StorageCoordinator } from '../storage/StorageCoordinator';
 import { StorageFailure, StorageResult } from '../storage/StorageTypes';
 import { sha256Hex } from '../storage/Sha256';
@@ -31,12 +32,13 @@ function value<T>(result: StorageResult<T>): T {
 function owner(files: FilePort): LocalStore { return new LocalStore(new StorageCoordinator(files)); }
 function assertState(snapshot: BusinessSnapshot, report: MaterialProbeReport): void {
   const applied: boolean = report.phase === 'applied';
+  const conflicted: boolean = report.phase === 'conflict';
   const task = snapshot.tasks.find(item => item.id === report.taskId);
   const items = snapshot.checklistItems;
   const proposal = snapshot.proposals.find(item => (item as CommitProposal).id === report.proposalId) as CommitProposal;
   check(snapshot.tasks.length === 1 && snapshot.notices.length === 1 && items.length === 2 &&
     snapshot.operations.length === (applied ? 2 : 1) && snapshot.revision === report.revision &&
-    task !== undefined && task.version === (applied ? 2 : 1) && task.status === (applied ? 'ready' : 'todo') &&
+    task !== undefined && task.version === (applied || conflicted ? 2 : 1) && task.status === (applied ? 'ready' : 'todo') &&
     JSON.stringify(items.map(item => item.id)) === JSON.stringify(report.materialIds) &&
     items.every(item => item.taskId === report.taskId && item.state === (applied ? 'prepared' : 'pending') &&
       item.confirmedAt === (applied ? report.receipt?.confirmedAt : null)) &&
@@ -106,4 +108,23 @@ export async function readMaterialProbe(files: FilePort): Promise<MaterialProbeR
   check(before === await files.readText('task-store.json'), '只读恢复改变业务文件。');
   report.checks.push('冷读不执行待确认或失败方案，已应用原请求仅回放回执，主文件保持');
   return report;
+}
+
+/** Only synthetic data: a real independent T14 update must invalidate the earlier v3 confirmation. */
+export async function conflictMaterialProbe(files: FilePort): Promise<MaterialProbeReport> {
+  const report = JSON.parse(await files.readText(REPORT)) as MaterialProbeReport;
+  check(report.phase === 'pending', '请先建立新的合成材料方案。');
+  const store = owner(files), commits = new CommitServices(store), tasks = new TaskRepository(store);
+  const request = value(await commits.confirmation.confirm(report.proposalId, report.revision));
+  const detail = value(await tasks.get(report.taskId)), draft = new TaskDraft();
+  draft.title = detail.task.title + '（独立合成修改）'; draft.noticeIds = detail.task.noticeIds.slice();
+  const changed = value(await tasks.update(report.taskId, draft, detail.revision, detail.task.version));
+  const before = await files.readText('task-store.json');
+  const conflict = await commits.confirmation.apply(request);
+  check(!conflict.success && conflict.errorCode === 'VERSION_CONFLICT' && conflict.data === null &&
+    await files.readText('task-store.json') === before, '旧确认未阻断独立版本变化。');
+  report.phase = 'conflict'; report.revision = changed.revision;
+  assertState(value(await store.read()), report);
+  report.checks.push('真实独立更新推进版本，旧确认VERSION_CONFLICT且文件保持，材料仍pending');
+  await files.writeText(REPORT, JSON.stringify(report)); return report;
 }

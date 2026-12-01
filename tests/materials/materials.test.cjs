@@ -319,3 +319,11 @@ test('isolated T22 device probe holds pending states, exposes real path failure,
  const after=new Map(files.files);const replay=await readMaterialProbe(files);assert.deepEqual(replay.receipt,result.receipt);assert.deepEqual(files.files,after);
  await assert.rejects(()=>stageMaterialProbe(files));await assert.rejects(()=>failMaterialProbe(files));await assert.rejects(()=>retryMaterialProbe(files));
 });
+
+test('isolated T22 conflict probe uses an actual independent repository update, rejects stale grant and keeps material pending',async()=>{
+ const {stageMaterialProbe,conflictMaterialProbe,readMaterialProbe}=require(root+'data/diagnostics/MaterialProbe.ts');
+ const files=new Files();const initial=await stageMaterialProbe(files);const result=await conflictMaterialProbe(files);
+ assert.equal(result.phase,'conflict');assert.equal(result.revision,initial.revision+1);
+ const before=new Map(files.files);await readMaterialProbe(files);assert.deepEqual(files.files,before);
+ const data=JSON.parse(files.files.get('task-store.json'));assert.equal(data.tasks[0].version,2);assert.equal(data.tasks[0].status,'todo');assert.ok(data.checklistItems.every(i=>i.state==='pending'));assert.equal(data.operations.length,1);
+});

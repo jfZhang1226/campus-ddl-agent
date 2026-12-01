@@ -3,7 +3,7 @@ import { ArkFilePort } from '../adapters/storage/ArkFilePort';
 import { CommitProbeReport, stageCommitProbe, confirmCommitProbe, cancelCommitProbe, readCommitProbe } from '../data/diagnostics/CommitProbe';
 import { NoticeRecoveryReport, beginNoticeRecoveryProbe, inspectNoticeRecoveryProbe,
   confirmNoticeRecoveryProbe, cancelNoticeRecoveryProbe } from '../data/diagnostics/NoticeRecoveryProbe';
-import { MaterialProbeReport, stageMaterialProbe, failMaterialProbe, retryMaterialProbe, readMaterialProbe } from '../data/diagnostics/MaterialProbe';
+import { MaterialProbeReport, stageMaterialProbe, failMaterialProbe, retryMaterialProbe, readMaterialProbe, conflictMaterialProbe } from '../data/diagnostics/MaterialProbe';
 
 @Entry
 @Component
@@ -27,6 +27,7 @@ struct CommitCheck {
       if (action === 'stage') { report = await stageMaterialProbe(files); await index.writeText('last.txt', namespace); }
       else if (action === 'fail') report = await failMaterialProbe(files);
       else if (action === 'retry') report = await retryMaterialProbe(files);
+      else if (action === 'conflict') report = await conflictMaterialProbe(files);
       else report = await readMaterialProbe(files);
       this.materialDetail = '通过：T22 / ' + report.phase + ' / revision=' + report.revision + '\n' + report.checks.join('\n');
     } catch (error) { this.materialDetail = '未通过：' + (error as Error).message + '\n正式数据未参与此诊断。'; }
@@ -96,6 +97,7 @@ struct CommitCheck {
         Button('T22 确认并触发合成写失败').id('t22-probe-fail').enabled(!this.busy).onClick(() => { this.material('fail'); })
         Button('T22 重新确认并重试原操作').id('t22-probe-retry').enabled(!this.busy).onClick(() => { this.material('retry'); })
         Button('T22 只读恢复与回执重放').id('t22-probe-read').enabled(!this.busy).onClick(() => { this.material('read'); })
+        Button('T22 验证独立版本冲突').id('t22-probe-conflict').enabled(!this.busy).onClick(() => { this.material('conflict'); })
         Text(this.busy ? '正在验证T22…' : this.materialDetail).id('t22-probe-result').fontSize(15).copyOption(CopyOptions.InApp)
         Divider().margin({ top: 18, bottom: 8 })
         Text('T19 通知保存与恢复验证').fontSize(22).fontWeight(FontWeight.Bold)
