@@ -1,0 +1,68 @@
+{
+  "recordedAt": "2026-11-30",
+  "task": "PR18 A review export-test and build-flow correction",
+  "reviewedHead": "74691aba29ae95b5d1c0de2927ae0aac6704f8a9",
+  "failuresBeforeFix": [
+    {
+      "test": "scripts/test-notice-chat-export.cjs",
+      "cause": "Branding rewrites AppScope and entry locale string resources, but the preservation allowlist omitted the rewritten AppScope and non-base locale files."
+    },
+    {
+      "test": "scripts/test-shared-notice-export.cjs",
+      "cause": "The native export version assertion was hard-coded to 1000 while prepare-notice-chat generates 1100."
+    }
+  ],
+  "changes": [
+    "Test preservation allowlists now match actual branding outputs.",
+    "Manifest version assertions derive from the generated AppScope configuration.",
+    "Added docs/setup/USER_APP_BUILD.md with the mandatory dedicated user-app export, dependency setup, verified Hvigor build, signing and release flow.",
+    "Linked the build flow from USER_APP_GUIDE and README."
+  ],
+  "testsAfterFix": {
+    "noticeChatExport": {
+      "passed": 16
+    },
+    "sharedNoticeExport": {
+      "passed": 12
+    }
+  },
+  "buildExecuted": true,
+  "build": {
+    "exportSourceRevision": "74691aba29ae95b5d1c0de2927ae0aac6704f8a9",
+    "exportedFiles": 188,
+    "bundleName": "com.campusddl.noticeprobe",
+    "versionName": "0.11.0",
+    "versionCode": 1100,
+    "formalSaveEnabled": true,
+    "dependencyCommand": "ohpm install --all",
+    "buildCommand": "hvigorw assembleHap --mode module -p product=default -p module=entry@default --no-daemon",
+    "hvigorVersion": "6.26.4",
+    "buildMode": "debug-default",
+    "result": "BUILD SUCCESSFUL",
+    "tasks": {
+      "executed": 34,
+      "upToDate": 0
+    },
+    "artifact": {
+      "fileName": "entry-default-unsigned.hap",
+      "relativePath": "entry/build/default/outputs/default/entry-default-unsigned.hap",
+      "bytes": 8032715,
+      "sha256": "ad0fefd322dce581a4353b4bed1f5b7c4887da695a66bc636428dbbcb1bcd5f4",
+      "signed": false
+    },
+    "warnings": [
+      "Signing was skipped because the dedicated export intentionally has an empty signingConfigs list.",
+      "Branding resources are declared in both AppScope and entry resources.",
+      "Native HarmonyOS APIs retain cross-platform support markers because the dedicated assembly is HarmonyOS-only.",
+      "targetSdkVersion is not explicitly set in the exported build profile."
+    ]
+  },
+  "deviceValidationExecuted": false,
+  "realModelCalls": 0,
+  "notes": [
+    "The default client build remains the safe shared development assembly and is not the dedicated HarmonyOS user package.",
+    "The verified HAP is deliberately unsigned; signing material and signed packages remain outside Git.",
+    "The recorded SHA-256 binds the 2026-11-30 build only and may differ after a rebuild because packaging metadata can change.",
+    "No signing material, credentials, device data or generated packages were added."
+  ]
+}

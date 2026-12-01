@@ -1,0 +1,140 @@
+{
+  "recordedAt": "2026-12-01",
+  "task": "T32 Android candidate compatibility regression",
+  "candidateHead": "30fe924c4de7b82dd8d31900dfd4b1e8fd0d4c3c",
+  "clientSourceCommit": "74691aba29ae95b5d1c0de2927ae0aac6704f8a9",
+  "device": {
+    "model": "vivo V2364A",
+    "androidRelease": "16",
+    "apiLevel": 36,
+    "abiList": [
+      "arm64-v8a",
+      "armeabi-v7a",
+      "armeabi"
+    ]
+  },
+  "installation": {
+    "originalPackage": "com.campusddl.agent",
+    "originalPackageLastUpdate": "2026-10-21 10:22:58",
+    "originalPackagePreserved": true,
+    "originalCertificateSha256": "52a7eb35190fb60da0b57e03bbfa7f70b235633d292985bceefc99fce2671868",
+    "candidateCertificateSha256": "5b9eda71b3f747ed520efa38258b0afcb357a2dabcee6dcb93d23a485920a0c1",
+    "inPlaceUpgradeResult": "INSTALL_FAILED_UPDATE_INCOMPATIBLE",
+    "isolatedTestPackage": "com.campusddl.agent.pr18test",
+    "isolatedPackageChanges": [
+      "Android applicationId and manifest package",
+      "ArkUI-X instanceName bundle prefix",
+      "Manifest application and activity class references"
+    ],
+    "businessSourceChanged": false,
+    "installResult": "Success",
+    "authorizedResolution": {
+      "deviceOwnerApprovedUninstall": true,
+      "uninstalledPackage": "com.campusddl.agent",
+      "uninstallResult": "Success",
+      "previousPackageDataCleared": true,
+      "officialPackageInstalled": true,
+      "officialPackageFirstInstall": "2026-12-01 16:44:34",
+      "officialPackageLastUpdate": "2026-12-01 16:46:32",
+      "officialPackageColdLaunch": {
+        "status": "ok",
+        "totalTimeMs": 1901
+      },
+      "sameSignatureInPlaceReinstall": "Success",
+      "coldLaunchAfterInPlaceReinstallMs": 1343
+    }
+  },
+  "testArtifact": {
+    "fileName": "app-debug.apk",
+    "bytes": 63734599,
+    "sha256": "a6485199e3ae5b60117362ad7a8ee509db36f184ed667138f1d2863984dbc3fd",
+    "containsSharedArkTs": true,
+    "verifiedAssetEntries": [
+      "assets/arkui-x/entry/ets/modules.abc",
+      "assets/arkui-x/entry/module.json",
+      "assets/arkui-x/entry/resources.index"
+    ]
+  },
+  "launches": [
+    {
+      "kind": "cold",
+      "status": "ok",
+      "totalTimeMs": 2080
+    },
+    {
+      "kind": "cold-after-force-stop",
+      "status": "ok",
+      "totalTimeMs": 1443
+    },
+    {
+      "kind": "cold-offline-after-adb-reverse-removed",
+      "status": "ok",
+      "totalTimeMs": 1365
+    }
+  ],
+  "realModelCalls": 1,
+  "gateway": {
+    "baseUrl": "http://127.0.0.1:8000",
+    "transport": "adb reverse tcp:8000 tcp:8000",
+    "model": "deepseek-flash",
+    "result": "one real notice extraction succeeded"
+  },
+  "scenarios": {
+    "taskAssistantRendered": true,
+    "taskEmptyStateRendered": true,
+    "gatewayConfigured": true,
+    "noticeExtracted": {
+      "title": "Course report",
+      "deadline": "2026-12-05 18:00",
+      "submissionChannel": "Moodle",
+      "materials": 3
+    },
+    "explicitScreenConfirmation": true,
+    "taskSaved": true,
+    "taskListCount": {
+      "visible": 1,
+      "total": 1
+    },
+    "taskDetailRendered": true,
+    "deadlineDialogRendered": true,
+    "deadlineDialogCancelPreservedData": true,
+    "schedulePageRendered": true,
+    "coldRestartRestoredHistory": true,
+    "historyListRendered": true,
+    "historyDetailRendered": true,
+    "historyMessageCount": 3,
+    "offlineHistoryReadback": true,
+    "offlineTaskReadback": true,
+    "automaticRequestOnOfflineReadback": false,
+    "applicationCrashObserved": false
+  },
+  "persistentFiles": {
+    "task-store.json": "f84b01f07d6273c50f59b96f46ec387cff1d79138c6640416f249d4c002ee094",
+    "task-store.backup.json": "271898281e34397a20373a6f79498c6ae36f05281f348df7e407e56bb43e10af",
+    "session-taskagent-thread-mx4fouh7-q8fshq39vc.json": "f9cece959c8d8eb08a784fa1cd6dfb38130204b045d97e57298e75efb5297910",
+    "session-taskagent-thread-mx4fouh7-q8fshq39vc.backup.json": "fa4f3288db65f684352ad45580d2a3fbad374a2d4be936609e7240e4502da37d"
+  },
+  "screenEvidence": {
+    "pr18-home.png": "68b7d7d0d1de85107cc2c92accb7ee1d84a2f30d5bca494cf9d49f8f954a3f7c",
+    "pr18-model.png": "370cd9d9ab2151582dce39c515ff0adb09b1d546f3d6bfd5a128f9c2780e2691",
+    "pr18-saved.png": "b5edb43dce22a2773c6abebdaca00d1fa336a05ab40460d31843076619e93fc4",
+    "pr18-task-restart.png": "cb40bc1692b2133960525b5590ba80fff8079d461a7abd9355e61bafcf22b540",
+    "pr18-detail.png": "afe8b747bb2f56b6875cd3cbe835976afbf141ad7772a693e4c12ec2a311d374",
+    "pr18-deadline.png": "9b80a38854ad1afcddc49050ff1ea7d0343a7ff437c288c78a730f42d18f9728",
+    "pr18-schedule.png": "493097b7859c3306cb8e86e5deab36177c3170efd6ffab3eaf3783341d980619",
+    "pr18-history.png": "e0ccf8475c99dc2504c451271ac0740681ffda41ad3cda9394eaccc34303773a",
+    "pr18-offline-history.png": "ed46dcb0108fcca8e8f423397edc0dc0ab91d22927fa6e3e06624d87317b9b44",
+    "pr18-offline-task.png": "d24d061a6bd1730e0d9f9e516d59874f5d07c7412b0f37953b5dda81dd1db02e",
+    "pr18-official-home.png": "aec3d1f35426b2cba9f3a307ccffc9e6c37cff5602e064be736f453a8e5db80c",
+    "pr18-official-taskassistant.png": "302e3b7075d7aec8f230d30549198f78357e3fc8829d74a65d93997670380b50"
+  },
+  "limitations": [
+    "The full real-model and offline scenario remained bound to the isolated test package.",
+    "The device owner authorized uninstall, so the previous com.campusddl.agent data was cleared before the official package was installed.",
+    "The official package was validated for cold start, task assistant, and empty task page, and for a subsequent same-signature reinstall; the full model workflow was not repeated in the official package to avoid another paid model call.",
+    "No simultaneous HarmonyOS device comparison was executed against this candidate head.",
+    "No microphone, ASR, TTS, reminder delivery, iOS or release-signing validation was performed.",
+    "The offline check validates local readback after adb reverse removal; it does not validate a full network recovery matrix."
+  ],
+  "secretsCommitted": false
+}
