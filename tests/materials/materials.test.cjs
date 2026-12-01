@@ -10,7 +10,7 @@ class Files {
  files=new Map();writes=0;failNext=false;loseAck=false;
  async ensureDirectory(){}async exists(n){return this.files.has(n);}async readText(n){if(!this.files.has(n))throw Error('missing');return this.files.get(n);}
  async writeText(n,s){this.writes++;this.files.set(n,s);}
- async replace(a,b){if(b==='task-store.json'&&this.failNext){this.failNext=false;throw Error('synthetic before commit');}this.files.set(b,this.files.get(a));this.files.delete(a);if(b==='task-store.json'&&this.loseAck){this.loseAck=false;throw Error('synthetic after commit acknowledgement loss');}}
+ async replace(a,b){if(!this.files.has(a))throw Error('missing source');if(b==='task-store.json'&&this.failNext){this.failNext=false;throw Error('synthetic before commit');}this.files.set(b,this.files.get(a));this.files.delete(a);if(b==='task-store.json'&&this.loseAck){this.loseAck=false;throw Error('synthetic after commit acknowledgement loss');}}
  async listNames(d){const prefix=d?d+'/':'';return [...this.files.keys()].filter(n=>n.startsWith(prefix)&&!n.slice(prefix.length).includes('/')).map(n=>n.slice(prefix.length));}
 }
 class Runtime {n=0;time='2026-11-17T10:00:00+08:00';nextId(){return 'task-synthetic-'+(++this.n);}now(){return this.time;}}
@@ -297,4 +297,25 @@ test('manual new task uses the same staged confirmation path and never auto-crea
 test('discarding a new manual task leaves zero formal entities and no history',async()=>{
  const s=setup(),c=new TaskActionsController(s.store,s.tasks,s.commits);await c.initialize();await c.prepareTask('合成待取消新待办');await c.cancel();
  const actual=ok(await s.store.read());assert.equal(actual.tasks.length+actual.notices.length+actual.checklistItems.length+actual.operations.length,0);
+});
+
+test('cold new-task recovery never queries a reserved create ID as a formal task',async()=>{
+ const {pendingExistingTaskId}=require(root+'tasks/TaskActionContracts.ts');
+ const s=setup(),c=new TaskActionsController(s.store,s.tasks,s.commits);await c.initialize();await c.prepareTask('合成冷恢复待办');
+ const recovered=new TaskActionsController(s.store,s.tasks,new CommitServices(s.store,s.runtime));await recovered.initialize();
+ assert.equal(pendingExistingTaskId(recovered.snapshot().pending),'');assert.equal(pendingExistingTaskId(null),'');
+ assert.equal(ok(await s.store.read()).tasks.length,0);
+ await recovered.cancel();const a=await seed(s);const p=ok(await stage(s,a.task.id,ch=>{ch.draft.status='in_progress';}));assert.equal(pendingExistingTaskId(p),a.task.id);
+});
+
+test('isolated T22 device probe holds pending states, exposes real path failure, reconfirms original operation and replays read-only',async()=>{
+ const {stageMaterialProbe,failMaterialProbe,retryMaterialProbe,readMaterialProbe}=require(root+'data/diagnostics/MaterialProbe.ts');
+ const files=new Files();const staged=await stageMaterialProbe(files),before=files.files.get('task-store.json');
+ assert.equal(staged.phase,'pending');await readMaterialProbe(files);assert.equal(files.files.get('task-store.json'),before);
+ const failed=await failMaterialProbe(files);assert.equal(failed.phase,'failed');assert.ok(failed.request.operationId);assert.equal(files.files.get('task-store.json'),before);
+ const unchanged=new Map(files.files);await readMaterialProbe(files);assert.deepEqual(files.files,unchanged);
+ const result=await retryMaterialProbe(files);assert.equal(result.phase,'applied');assert.equal(result.receipt.operationId,failed.request.operationId);
+ assert.equal(result.receipt.tasks[0].status,'ready');assert.equal(result.receipt.updatedChecklistItems.length,2);assert.equal(result.receipt.submissionSnapshots.length,0);
+ const after=new Map(files.files);const replay=await readMaterialProbe(files);assert.deepEqual(replay.receipt,result.receipt);assert.deepEqual(files.files,after);
+ await assert.rejects(()=>stageMaterialProbe(files));await assert.rejects(()=>failMaterialProbe(files));await assert.rejects(()=>retryMaterialProbe(files));
 });

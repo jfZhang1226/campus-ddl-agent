@@ -5,6 +5,7 @@ import { Task, ChecklistItem, Notice } from '../domain/StorageModels';
 import { ProposedTaskChange, ProposedChecklistState } from '../domain/CommitModels';
 import { TaskChangeHistory } from '../domain/TaskHistory';
 import { TaskActionsController, TaskActionsView, MaterialChoice } from '../tasks/TaskActionsController';
+import { pendingExistingTaskId } from '../tasks/TaskActionContracts';
 
 @Entry
 @Component
@@ -39,7 +40,10 @@ struct TaskMaterials {
       const result = await this.storage.tasks.list();
       if (!result.success || result.data === null) { this.message = result.message; return; }
       this.tasks = result.data.tasks;
-      const pendingId: string = this.view.pending === null ? '' : this.view.pending.changes[0].taskId;
+      if (selectedId.length === 0 && this.view.pending !== null && this.view.pending.changes[0].action === 'create') {
+        this.actions?.select(null); this.changes = []; this.effort = ''; return;
+      }
+      const pendingId: string = pendingExistingTaskId(this.view.pending);
       const id: string = selectedId || pendingId || (this.view.detail === null ? '' : this.view.detail.task.id);
       if (id.length > 0) await this.readDetail(id);
     } finally { this.loading = false; }
